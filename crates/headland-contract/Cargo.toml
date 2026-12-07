@@ -1,0 +1,20 @@
+[package]
+name = "headland-contract"
+version = "1.4.1"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+publish = false
+description = "Headland contract v1 types, generated from contracts/v1 (ARCH-D1). Consumers pin a contract-v* tag."
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+# Generated code (cargo-typify 0.8.0) needs: serde/serde_json (wire format), regress (JSON Schema
+# patterns are ECMAScript regexes), chrono (format: date-time). sha2 for the content_hash rule.
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+regress = "=0.12.0"
+chrono = { version = "=0.4.45", default-features = false, features = ["serde", "std", "alloc"] }
+sha2 = "=0.10.9"

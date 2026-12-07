@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headland.tradentity.ai/contracts/v1/lake-manifest.schema.json",
+  "title": "Headland lake manifest v1 (contract v1)",
+  "description": "raw/<source_id>/<edition>/manifest.json in the publisher lake: one SHA-256 per file. The format Field Lens's lake (fds/core/lake.py Manifest) writes and headland lake import writes; a manifest without manifest_version is a lake manifest. content_hash follows vectors/content-hash.json over (file name, sha256). Unknown keys are allowed (readers keep them).",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["source_id", "edition", "retrieved_at"],
+  "not": {"required": ["manifest_version"]},
+  "properties": {
+    "source_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+    "edition": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+    "url": {"type": "array", "items": {"type": "string"}, "default": []},
+    "retrieved_at": {"type": "string", "format": "date-time"},
+    "sha256": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+      "default": {}
+    },
+    "bytes": {"type": "integer", "minimum": 0, "default": 0},
+    "licence": {"type": ["string", "null"]},
+    "row_count": {"type": ["integer", "null"], "minimum": 0},
+    "schema_hash": {"type": ["string", "null"]},
+    "fetch_params": {"type": "object", "default": {}}
+  }
+}

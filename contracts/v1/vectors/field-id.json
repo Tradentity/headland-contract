@@ -1,0 +1,51 @@
+{
+  "rule": "FL- + 12 body characters from the Crockford base32 alphabet 0123456789ABCDEFGHJKMNPQRSTVWXYZ + 1 check character. The check value is the body read as a base-32 number, mod 37, written with the symbol set 0123456789ABCDEFGHJKMNPQRSTVWXYZILOU_ (values 32..36 are the URL-safe I L O U _ instead of Crockford's * ~ $ = U). Case-sensitive (upper case only). Minting stays in Field Lens until M4; this rule validates.",
+  "valid": [
+    "FL-4QE1HY7CMJ1TL",
+    "FL-GZ4TY29QVNVBI",
+    "FL-B1KGDF349V7SU",
+    "FL-ZKWQDGANX0P1X",
+    "FL-J788BZAFTPHGS",
+    "FL-CYR9Q53N3Y7CZ",
+    "FL-0000000000000",
+    "FL-E0EVNE67DGR9_"
+  ],
+  "invalid": [
+    {
+      "why": "wrong check character",
+      "id": "FL-4QE1HY7CMJ1T0"
+    },
+    {
+      "why": "lowercase",
+      "id": "fl-4qe1hy7cmj1tl"
+    },
+    {
+      "why": "body uses I (not in Crockford)",
+      "id": "FL-IQE1HY7CMJ1TL"
+    },
+    {
+      "why": "too short",
+      "id": "FL-4QE1HY7CMJ1T"
+    },
+    {
+      "why": "too long",
+      "id": "FL-4QE1HY7CMJ1TL0"
+    },
+    {
+      "why": "wrong prefix",
+      "id": "FX-4QE1HY7CMJ1TL"
+    },
+    {
+      "why": "no prefix",
+      "id": "4QE1HY7CMJ1TL"
+    },
+    {
+      "why": "adjacent transposition",
+      "id": "FL-Q4E1HY7CMJ1TL"
+    },
+    {
+      "why": "empty",
+      "id": ""
+    }
+  ]
+}

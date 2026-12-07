@@ -1,0 +1,5 @@
+[toolchain]
+# Exact version: release binaries must not change with a toolchain release. Bump deliberately
+# (and in .github/workflows/*.yml, which pass the same version).
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]

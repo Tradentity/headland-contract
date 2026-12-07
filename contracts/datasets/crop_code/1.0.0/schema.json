@@ -1,0 +1,26 @@
+{
+  "name": "crop_code",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "crop_code",
+      "key": ["lucode"],
+      "year_independent": true,
+      "year_independent_reason": "lookup table: one row per CROME land-use code across all RPA lookup years",
+      "columns": [
+        {"name": "lucode", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "CROME LUCODE as published by RPA (CROME_LUCODE_LOOKUP_<year>.XLSX), trimmed"},
+        {"name": "label", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "RPA 'Land Use Description', trimmed; identical in every lookup year that lists the code (the build refuses otherwise)"},
+        {"name": "rpa_land_cover", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "RPA 'Land Cover Description' block, forward-filled. Coarse: RPA's 'Cereal Crops' block holds every arable code (vegetables and oilseeds too), so it is NOT a crop group; use crop_group"},
+        {"name": "crop_group", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "Tradentity crop group from catalogue/crop_groups.yaml (curated by Headland; contested codes carry a reason there): cereals, oilseeds, potatoes, sugar_beet, vegetables, beans_peas, maize, grassland, fallow, woodland, non_agri, other"},
+        {"name": "first_lookup_year", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "earliest RPA lookup year that lists the code"},
+        {"name": "last_lookup_year", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "latest RPA lookup year that lists the code"}
+      ]
+    }
+  ]
+}

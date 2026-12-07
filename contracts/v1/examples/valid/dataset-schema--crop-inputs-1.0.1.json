@@ -1,0 +1,447 @@
+{
+  "name": "crop-inputs",
+  "version": "1.0.1",
+  "tables": [
+    {
+      "name": "fields",
+      "key": [
+        "field_id",
+        "geom_version"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Field Master v2 field id (FL-...)"
+        },
+        {
+          "name": "geom_version",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Field Master v2 geometry version of the current geometry"
+        },
+        {
+          "name": "geom_hash",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "sha256 of the normalised geometry WKB"
+        },
+        {
+          "name": "layer",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Field Master v2 source layer"
+        },
+        {
+          "name": "is_proxy",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "true when the outline is a parcel-point proxy"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Field Master v2 field status"
+        },
+        {
+          "name": "nation",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "nation of the field centroid"
+        },
+        {
+          "name": "county",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "county of the field centroid (os-boundary-line)"
+        },
+        {
+          "name": "area_ha",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "ha",
+          "method": "planar area in EPSG:27700"
+        },
+        {
+          "name": "boundary_conf",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "Field Master v2 boundary confidence"
+        },
+        {
+          "name": "publishable",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "org_id = '' AND layer <> 'upload' (derived, not stored)"
+        },
+        {
+          "name": "geometry",
+          "type": "binary",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "EPSG:27700 WKB",
+          "method": "current Field Master v2 geometry"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "current field geometry (Field Master v2), not a per-year observation"
+    },
+    {
+      "name": "field_parcel",
+      "key": [
+        "field_id",
+        "parcel_ref"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Field Master v2 field id"
+        },
+        {
+          "name": "parcel_ref",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "RPA parcel reference"
+        },
+        {
+          "name": "parcel_share",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the parcel inside the field"
+        },
+        {
+          "name": "field_share",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the field inside the parcel"
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "crosswalk method"
+        },
+        {
+          "name": "confidence",
+          "type": "float32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "crosswalk confidence"
+        },
+        {
+          "name": "is_primary",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "true for the field's primary parcel"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "field-to-parcel crosswalk of the current Field Master v2 build"
+    },
+    {
+      "name": "labels_gop",
+      "key": [
+        "gop_id",
+        "year"
+      ],
+      "columns": [
+        {
+          "name": "gop_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "`<collection>.<fid>`: the DSP collection id, then the feature number within one crome-gop edition (the prefix identifies the collection, e.g. 2023 GOP Basic vs 2024). Stable only within the edition in `edition`. Never join across different `edition` values on it; join on (year, geometry)."
+        },
+        {
+          "name": "year",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "observation year"
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "GOP record kind"
+        },
+        {
+          "name": "parcel_ref",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "RPA parcel reference"
+        },
+        {
+          "name": "lucode",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "CROME land-use code (mapped)"
+        },
+        {
+          "name": "lucode_raw",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "land-use code as published"
+        },
+        {
+          "name": "confidence",
+          "type": "int32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "surveyor confidence as published"
+        },
+        {
+          "name": "obs_date",
+          "type": "int32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "date32 (days since 1970-01-01)",
+          "method": "observation date"
+        },
+        {
+          "name": "mowing_event",
+          "type": "bool",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "as published"
+        },
+        {
+          "name": "harvest_event",
+          "type": "bool",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "as published"
+        },
+        {
+          "name": "zone",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "RPA survey zone"
+        },
+        {
+          "name": "edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "crome-gop edition the row was conformed from: a Headland raw edition id (survey year with an optional revision letter, e.g. 2025, 2025b) or a legacy Field Lens fetch-date id (e.g. 2026-11-20)."
+        },
+        {
+          "name": "geometry",
+          "type": "binary",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "EPSG:27700 WKB",
+          "method": "observation point"
+        }
+      ],
+      "year_column": "year"
+    },
+    {
+      "name": "labels_crome",
+      "key": [
+        "cromeid",
+        "year"
+      ],
+      "columns": [
+        {
+          "name": "cromeid",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "CROME hexagon id"
+        },
+        {
+          "name": "year",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "CROME year"
+        },
+        {
+          "name": "lucode",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "CROME land-use code"
+        },
+        {
+          "name": "prob",
+          "type": "float32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "CROME class probability as published"
+        },
+        {
+          "name": "edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "lake edition of crome"
+        },
+        {
+          "name": "geometry",
+          "type": "binary",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "EPSG:27700 WKB",
+          "method": "CROME hexagon"
+        }
+      ],
+      "year_column": "year"
+    },
+    {
+      "name": "crop_code",
+      "key": [
+        "lucode"
+      ],
+      "columns": [
+        {
+          "name": "lucode",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "CROME land-use code"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "code label"
+        },
+        {
+          "name": "crop_group",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "Field Lens crop group"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "lookup table of land-use codes"
+    },
+    {
+      "name": "reference_totals",
+      "key": [
+        "source_id",
+        "year",
+        "geo_level",
+        "area_code",
+        "crop",
+        "table_ref"
+      ],
+      "columns": [
+        {
+          "name": "source_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "june-survey-eng or scot-ag-census"
+        },
+        {
+          "name": "year",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "survey year"
+        },
+        {
+          "name": "nation",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "nation"
+        },
+        {
+          "name": "area_code",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "publisher area code"
+        },
+        {
+          "name": "crop",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "publisher crop item"
+        },
+        {
+          "name": "area_ha",
+          "type": "float64",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "ha",
+          "method": "published area (area rows only)"
+        },
+        {
+          "name": "edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "lake edition of the source"
+        },
+        {
+          "name": "geo_level",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "publisher geography level"
+        },
+        {
+          "name": "geo_name",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "publisher geography name"
+        },
+        {
+          "name": "flag",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "publisher flag (suppressed"
+        },
+        {
+          "name": "table_ref",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "publisher table or sheet reference"
+        }
+      ],
+      "year_column": "year"
+    }
+  ]
+}

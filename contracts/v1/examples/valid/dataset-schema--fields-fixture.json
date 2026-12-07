@@ -1,0 +1,79 @@
+{
+  "name": "fields",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "fields",
+      "key": [
+        "field_id",
+        "geom_version"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "geom_version",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "area_ha",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "is_proxy",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "county",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "geometry",
+          "type": "binary",
+          "nullable": false,
+          "gdpr_class": "none"
+        }
+      ]
+    },
+    {
+      "name": "crop_code",
+      "key": [
+        "lucode"
+      ],
+      "year_independent": true,
+      "year_independent_reason": "lookup table",
+      "columns": [
+        {
+          "name": "lucode",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "year",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none"
+        }
+      ]
+    }
+  ]
+}

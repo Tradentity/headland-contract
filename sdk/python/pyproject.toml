@@ -1,0 +1,19 @@
+[project]
+name = "headland-contract"
+version = "1.4.1"
+description = "Headland contract v1 types (pydantic v2), generated from contracts/v1 (ARCH-D1). Pin a contract-v* tag."
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["pydantic>=2.11,<3"]
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/headland_contract"]
+
+[dependency-groups]
+# tests/roundtrip.rs (A1): pyarrow writes parts as publishers do, Headland publishes, Python reads back.
+# Replaces the vendored Field Lens pins (tests/python/pins.txt, M2b): the package's own lock is the reference.
+roundtrip = ["pyarrow==26.0.1"]

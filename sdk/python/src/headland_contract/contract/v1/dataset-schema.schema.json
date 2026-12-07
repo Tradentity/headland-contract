@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headland.tradentity.ai/contracts/v1/dataset-schema.schema.json",
+  "title": "Headland dataset schema.json (contract v1)",
+  "description": "The per-dataset contract each edition carries as schema.json (design §6). Registered dataset contracts live in contracts/datasets/<name>/<version>/schema.json and validate against this. Every column declares gdpr_class; only none and business publish. Held-years rules (year_column or year_independent with a reason) are checked by the publish gate, not here.",
+  "$ref": "#/$defs/DatasetSchema",
+  "$defs": {
+    "GdprClass": {
+      "enum": ["none", "business", "personal", "mixed"]
+    },
+    "Dtype": {
+      "description": "The Parquet footer dtype vocabulary. 'date' (contract 1.2.0) = int32 with the DATE logical type; a DATE column declared int32 is still accepted.",
+      "enum": ["bool", "int32", "int64", "int96", "float32", "float64", "string", "binary", "group", "date"]
+    },
+    "ElementDtype": {
+      "description": "Element dtype of a list column: the footer vocabulary without group.",
+      "enum": ["bool", "int32", "int64", "int96", "float32", "float64", "string", "binary", "date"]
+    },
+    "Column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "gdpr_class"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "type": {"$ref": "#/$defs/Dtype"},
+        "nullable": {"type": "boolean", "default": false},
+        "units": {"type": "string"},
+        "method": {"type": "string"},
+        "gdpr_class": {"$ref": "#/$defs/GdprClass"},
+        "source_columns": {"type": "array", "items": {"type": "string"}},
+        "items": {"$ref": "#/$defs/ElementDtype", "description": "For a list column (type group): the element dtype, checked against the Parquet footer (contract 1.2.0)."}
+      },
+      "if": {"required": ["items"]},
+      "then": {"properties": {"type": {"const": "group"}}}
+    },
+    "Table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "key", "columns"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+        "key": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "columns": {"type": "array", "items": {"$ref": "#/$defs/Column"}, "minItems": 1},
+        "dropped": {"type": "array", "items": {"type": "string"}},
+        "year_column": {"type": "string"},
+        "year_independent": {"type": "boolean"},
+        "year_independent_reason": {"type": "string"}
+      }
+    },
+    "DatasetSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "tables"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/Table"}, "minItems": 1}
+      }
+    }
+  }
+}

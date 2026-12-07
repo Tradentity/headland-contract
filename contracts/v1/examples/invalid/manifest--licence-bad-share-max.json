@@ -1,0 +1,70 @@
+{
+  "manifest_version": 2,
+  "dataset": "fields",
+  "kind": "table",
+  "edition": "20261125T120000",
+  "created_at": "2026-11-25T17:11:30Z",
+  "producer": {
+    "repo": "Tradentity/field-lens",
+    "commit": "abc1234",
+    "command": "fds export crop-inputs"
+  },
+  "schema": {
+    "name": "fields",
+    "version": "1.0.0",
+    "hash": "fe27a4487b318b1e84f82aa1738ff70afdd04337a64781d5cd5986616cf7e9e9"
+  },
+  "coverage": {
+    "region": "england",
+    "lad_codes": [],
+    "bbox": null
+  },
+  "inputs": [
+    {
+      "dataset": "raw:ukfields",
+      "edition": "2024-05-01",
+      "content_hash": "ff"
+    }
+  ],
+  "licence": [
+    {
+      "source_id": "ukfields",
+      "licence": "CC-BY-4.0",
+      "attribution": "UKFields (fiboa)",
+      "republish": "yes",
+      "conditions": {
+        "summary": "Attribution",
+        "accepted_by": "sponsor",
+        "accepted_on": "2026-11-20"
+      },
+      "accepted_for_platform": true,
+      "share_max": "world"
+    }
+  ],
+  "share_max": "team",
+  "files": [
+    {
+      "table": "crop_code",
+      "partition": "part-0",
+      "sha256": "afa6aafc0d9b79091d2779e1a052a64c731a1bd6c02d0a10800463fe918398f1",
+      "bytes": 1012,
+      "rows": 3
+    },
+    {
+      "table": "fields",
+      "partition": "part-0",
+      "sha256": "e0467e036d0df83918245d8385219f4848a4203dc3392ff8422bd163caceed4b",
+      "bytes": 45372,
+      "rows": 5000
+    },
+    {
+      "table": "fields",
+      "partition": "part-1",
+      "sha256": "5646ef8721a04377e1949a8825b9c19135114be276c53d061fae3e4ad24af3ca",
+      "bytes": 19600,
+      "rows": 1000
+    }
+  ],
+  "removed": [],
+  "content_hash": "fddef29ed0bc69e7498b4cfc4085a55058c3063938506d72abf7547f96398b98"
+}

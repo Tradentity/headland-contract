@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headland.tradentity.ai/contracts/v1/manifest.schema.json",
+  "title": "Headland edition manifest v2 and status (contract v1)",
+  "description": "manifest.json (immutable, written last), status.json (the only mutable state) and the licence record. Source of truth for Headland's Rust types and the generated Rust and Python types (ARCH-D1). Unknown top-level keys are allowed on the manifest (readers keep them); nested objects are closed.",
+  "$ref": "#/$defs/ManifestV2",
+  "$defs": {
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Id": {
+      "description": "Dataset and edition ids become path segments.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "not": {"enum": [".", ".."]}
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "Kind": {
+      "enum": ["table", "raster-cog", "zarr"]
+    },
+    "ShareLevel": {
+      "description": "Audience ceiling, ordered private < team < public.",
+      "enum": ["private", "team", "public"]
+    },
+    "Republish": {
+      "enum": ["yes", "no", "pending"]
+    },
+    "StatusKind": {
+      "enum": ["active", "superseded", "withdrawn", "revoked"]
+    },
+    "Conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary"],
+      "properties": {
+        "summary": {"type": "string"},
+        "accepted_by": {"type": "string"},
+        "accepted_on": {"type": "string"},
+        "reference": {"type": "string"}
+      }
+    },
+    "LicenceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "licence", "attribution", "republish", "share_max"],
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "licence": {"type": "string"},
+        "attribution": {"type": "string"},
+        "republish": {"$ref": "#/$defs/Republish"},
+        "conditions": {"oneOf": [{"$ref": "#/$defs/Conditions"}, {"type": "null"}]},
+        "accepted_for_platform": {"type": "boolean", "default": false},
+        "share_max": {"$ref": "#/$defs/ShareLevel"},
+        "held_years": {"type": "array", "items": {"type": "integer", "minimum": 0}},
+        "years": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "Producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "command"],
+      "properties": {
+        "repo": {"type": "string", "minLength": 1},
+        "commit": {"type": "string", "minLength": 1},
+        "command": {"type": "string", "description": "Repo-relative; host paths stripped by the producer."}
+      }
+    },
+    "SchemaRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "hash"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "hash": {"$ref": "#/$defs/Sha256", "description": "SHA-256 of the stored schema.json bytes."}
+      }
+    },
+    "Coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "region": {"type": "string", "pattern": "^[A-Za-z0-9._-]*$", "default": ""},
+        "lad_codes": {"type": "array", "items": {"type": "string"}, "default": []},
+        "bbox": {
+          "oneOf": [
+            {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "InputRef": {
+      "description": "Lineage. Raw sources use dataset = raw:<source_id>.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "edition", "content_hash"],
+      "properties": {
+        "dataset": {"type": "string", "pattern": "^(raw:)?[A-Za-z0-9._-]+$"},
+        "edition": {"type": "string", "minLength": 1},
+        "content_hash": {"type": "string", "minLength": 1}
+      }
+    },
+    "FileEntry": {
+      "description": "One part. The part's own name is its SHA-256; the logical name used in content_hash is <table>/<partition>.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "partition", "sha256", "bytes", "rows"],
+      "properties": {
+        "table": {"type": "string", "minLength": 1},
+        "partition": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/Sha256"},
+        "bytes": {"type": "integer", "minimum": 0},
+        "rows": {"type": "integer", "minimum": 0}
+      }
+    },
+    "ManifestV2": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["manifest_version", "dataset", "kind", "edition", "created_at", "producer", "schema",
+                   "coverage", "licence", "share_max", "files", "content_hash"],
+      "properties": {
+        "manifest_version": {"const": 2},
+        "dataset": {"$ref": "#/$defs/Id"},
+        "kind": {"$ref": "#/$defs/Kind"},
+        "edition": {"$ref": "#/$defs/Id"},
+        "created_at": {"$ref": "#/$defs/Timestamp"},
+        "producer": {"$ref": "#/$defs/Producer"},
+        "schema": {"$ref": "#/$defs/SchemaRef"},
+        "coverage": {"$ref": "#/$defs/Coverage"},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/InputRef"}, "default": []},
+        "licence": {"type": "array", "items": {"$ref": "#/$defs/LicenceRecord"}},
+        "share_max": {"$ref": "#/$defs/ShareLevel", "description": "The ceiling the edition was published at (<= the lowest licence[].share_max)."},
+        "files": {"type": "array", "items": {"$ref": "#/$defs/FileEntry"}, "minItems": 1},
+        "removed": {"type": "array", "items": {"$ref": "#/$defs/Sha256"}, "default": []},
+        "content_hash": {"$ref": "#/$defs/Sha256", "description": "content_hash rule (vectors/content-hash.json) over (<table>/<partition>, sha256)."}
+      }
+    },
+    "Status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "edition", "status", "manifest_sha256", "updated_at"],
+      "properties": {
+        "dataset": {"$ref": "#/$defs/Id"},
+        "edition": {"$ref": "#/$defs/Id"},
+        "status": {"$ref": "#/$defs/StatusKind"},
+        "reason": {"type": "string"},
+        "manifest_sha256": {"$ref": "#/$defs/Sha256", "description": "SHA-256 of the stored manifest.json bytes."},
+        "updated_at": {"$ref": "#/$defs/Timestamp"}
+      }
+    }
+  }
+}

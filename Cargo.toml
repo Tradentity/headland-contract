@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/headland-contract"]
+resolver = "3"

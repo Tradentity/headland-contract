@@ -1,0 +1,21 @@
+# Headland's GDPR register for sources Headland itself collects (same format as Field Lens's catalogue/gdpr.yaml).
+# Every source needs an explicit entry; `{}` means no personal fields (gridded reanalysis, no persons).
+sources:
+  era5-land: {}
+  # ---- from Field Lens catalogue/gdpr.yaml @ d7e11ef: the platform-accepted Field Lens sources
+  crome: {}
+  crome-gop:
+    source:
+      class: business
+      notes: Surveying contractor (all values 'Cyient' in the 2024 lake edition); not exported
+  fiboa-uk: {}
+  june-survey-eng: {}
+  os-boundary-line: {}
+  rpa-parcel-points: {}
+  scot-ag-census:
+    '*':
+      class: none
+  # ---- crop-classifier imagery: per-pixel reflectance and backscatter, no person fields (crop-classifier has no GDPR register)
+  copernicus-s2-c1-l2a: {}
+  copernicus-s2-l2a: {}
+  pc-s1-rtc: {}

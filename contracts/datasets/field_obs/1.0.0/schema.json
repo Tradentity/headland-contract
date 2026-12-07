@@ -1,0 +1,43 @@
+{
+  "name": "field_obs",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "field_obs",
+      "key": ["field_id", "geom_version", "zone_id", "scene_id", "band"],
+      "year_column": "season",
+      "columns": [
+        {"name": "field_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "Headland field id (FL- + 12 Crockford base32 + check character); valid per is_valid_field_id"},
+        {"name": "geom_version", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "the field geometry version the statistics were computed on; (field_id, geom_version) joins fields"},
+        {"name": "season", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "harvest year the observation is assigned to (crop-classifier season window); the year column for licence held-years checks. Parts are partitioned by season and 10 km BNG tile, one flat part per pair named season-<yyyy>_tile-<BNG 10 km>, e.g. season-2024_tile-SU45 (partition ids allow only [A-Za-z0-9._-]), so one field-season read touches one part"},
+        {"name": "zone_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "the area within the field the statistics cover. In 1.0.0 the only value is 'field': the whole field geometry after the producer's inward buffer. Within-field zones need a minor version that defines their ids"},
+        {"name": "scene_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "joins scenes.scene_id (the scenes edition is a lineage input)"},
+        {"name": "band", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "S2: B02 B03 B04 B05 B06 B07 B08 B8A B11 B12; S1: VV VH. The sensor is scenes.sensor"},
+        {"name": "mean", "type": "float32", "nullable": true, "units": "S2: surface reflectance 0-1 (BOA offset removed, scale applied); S1: gamma0, linear power", "gdpr_class": "none",
+         "method": "mean over valid pixels; null when valid_px = 0"},
+        {"name": "std", "type": "float32", "nullable": true, "units": "as mean", "gdpr_class": "none",
+         "method": "population standard deviation over valid pixels; null when valid_px = 0"},
+        {"name": "p10", "type": "float32", "nullable": true, "units": "as mean", "gdpr_class": "none",
+         "method": "10th percentile over valid pixels; null when valid_px = 0"},
+        {"name": "p50", "type": "float32", "nullable": true, "units": "as mean", "gdpr_class": "none",
+         "method": "median over valid pixels; null when valid_px = 0"},
+        {"name": "p90", "type": "float32", "nullable": true, "units": "as mean", "gdpr_class": "none",
+         "method": "90th percentile over valid pixels; null when valid_px = 0"},
+        {"name": "valid_px", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "pixels inside the zone that passed the mask (S2: SCL cloud, shadow, snow and nodata masked; S1: nodata and layover/shadow masked)"},
+        {"name": "total_px", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "pixels inside the zone before masking; valid_px <= total_px"},
+        {"name": "cloud_frac", "type": "float32", "nullable": true, "units": "fraction 0-1", "gdpr_class": "none",
+         "method": "S2: fraction of the zone's pixels masked as cloud or shadow; null for S1"},
+        {"name": "available_at", "type": "int64", "nullable": false, "units": "microseconds since 1970-01-01 UTC", "gdpr_class": "none",
+         "method": "when the observation became available: the scene's scenes.available_at (S2: STAC item created time; S1: source blob Last-Modified when the item carries none). Geometry availability is not folded in: an as-of read that needs it joins fields on (field_id, geom_version) and applies that edition's own times; Parquet TIMESTAMP(us, UTC), pyarrow pa.timestamp('us', tz='UTC'). Used for as-of (no look-ahead) reads"}
+      ]
+    }
+  ]
+}

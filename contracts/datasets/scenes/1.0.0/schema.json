@@ -1,0 +1,36 @@
+{
+  "name": "scenes",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "scenes",
+      "key": ["scene_id"],
+      "columns": [
+        {"name": "scene_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "stable id of one acquisition as used in field_obs.scene_id: the source catalogue's STAC item id"},
+        {"name": "date", "type": "date", "nullable": false, "gdpr_class": "none",
+         "method": "acquisition date (UTC day of the sensing start time)"},
+        {"name": "sensor", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "S1 or S2"},
+        {"name": "source", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "where the scene was read: earth-search (Element 84) or planetary-computer"},
+        {"name": "product_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "the ESA product identifier the scene was derived from (S2 L2A product name; S1 GRD product name)"},
+        {"name": "mgrs_tile", "type": "string", "nullable": true, "gdpr_class": "none",
+         "method": "S2: MGRS tile, e.g. 30UXC; null for S1"},
+        {"name": "processing_baseline", "type": "string", "nullable": true, "gdpr_class": "none",
+         "method": "S2: ESA processing baseline, e.g. 05.10; null for S1. Recorded for audit only: field_obs reflectance already has the baseline 04.00+ BOA offset removed"},
+        {"name": "cloud_cover", "type": "float32", "nullable": true, "units": "fraction 0-1", "gdpr_class": "none",
+         "method": "S2: scene-level cloud cover from the product metadata, as a fraction; null for S1"},
+        {"name": "orbit_dir", "type": "string", "nullable": true, "gdpr_class": "none",
+         "method": "S1: ascending or descending; null for S2"},
+        {"name": "relative_orbit", "type": "int32", "nullable": true, "gdpr_class": "none",
+         "method": "S1: relative orbit number; null for S2"},
+        {"name": "backscatter_kind", "type": "string", "nullable": true, "gdpr_class": "none",
+         "method": "S1: gamma0 (terrain-flattened, Planetary Computer RTC); null for S2. Any other value needs a new contract version"},
+        {"name": "available_at", "type": "int64", "nullable": false, "units": "microseconds since 1970-01-01 UTC", "gdpr_class": "none",
+         "method": "when the scene became readable at source (STAC item created/published time); Parquet TIMESTAMP(us, UTC), pyarrow pa.timestamp('us', tz='UTC'). Used for as-of (no look-ahead) reads"}
+      ]
+    }
+  ]
+}
