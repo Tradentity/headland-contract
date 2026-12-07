@@ -1,0 +1,44 @@
+name: contract-tag
+
+# Contract delivery (ARCH-D1, M1b): when contracts/VERSION changes on main, tag that commit
+# contract-v<VERSION>. Consumers pin the tag (Rust crate by git tag, Python package by
+# git+...@contract-v<VERSION>#subdirectory=sdk/python), never a branch. The tag is made only here, with
+# GITHUB_TOKEN; an existing tag on another commit fails the run (a version is never re-pointed).
+
+on:
+  push:
+    branches: [main]
+    paths: [contracts/VERSION]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contract-tag
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Versions agree
+        run: |
+          set -euo pipefail
+          v="$(tr -d '[:space:]' < contracts/VERSION)"
+          grep -qx "version = \"$v\"" crates/headland-contract/Cargo.toml
+          grep -qx "version = \"$v\"" sdk/python/pyproject.toml
+          grep -q "CONTRACT_VERSION = \"$v\"" sdk/python/src/headland_contract/__init__.py
+      - name: Tag contract-v<VERSION>
+        run: |
+          set -euo pipefail
+          v="$(tr -d '[:space:]' < contracts/VERSION)"
+          tag="contract-v$v"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            if [ "$(git rev-list -n1 "$tag")" = "$GITHUB_SHA" ]; then echo "$tag already on this commit"; exit 0; fi
+            echo "$tag exists on another commit: bump contracts/VERSION instead" >&2; exit 1
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"

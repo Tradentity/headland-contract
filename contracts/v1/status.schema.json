@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://headland.tradentity.ai/contracts/v1/status.schema.json",
+  "title": "Headland edition status.json (contract v1)",
+  "description": "The only mutable file of an edition. Defined in manifest.schema.json ($defs/Status); this file names it for validators and generators.",
+  "$ref": "manifest.schema.json#/$defs/Status"
+}

@@ -1,0 +1,45 @@
+{
+  "name": "weather_daily",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "cells",
+      "key": ["cell_id"],
+      "year_independent": true,
+      "year_independent_reason": "the ERA5-Land 0.1 degree land grid over Great Britain; cells with no land data are omitted",
+      "columns": [
+        {"name": "cell_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "'<lat>_<lon>' of the cell centre, rounded to 1 decimal place, WGS84 degrees (e.g. '52.3_-1.2'); never '-0.0' (a coordinate that rounds to zero is written '0.0')"},
+        {"name": "lat", "type": "float64", "nullable": false, "units": "degrees_north (WGS84)", "gdpr_class": "none",
+         "method": "cell centre latitude"},
+        {"name": "lon", "type": "float64", "nullable": false, "units": "degrees_east (WGS84)", "gdpr_class": "none",
+         "method": "cell centre longitude"}
+      ]
+    },
+    {
+      "name": "cell_daily",
+      "key": ["cell_id", "date"],
+      "year_independent": true,
+      "year_independent_reason": "era5-land has no held years; partitioned one part per calendar year",
+      "columns": [
+        {"name": "cell_id", "type": "string", "nullable": false, "gdpr_class": "none", "method": "joins cells.cell_id"},
+        {"name": "date", "type": "int32", "nullable": false, "units": "date32 (days since 1970-01-01), UTC day", "gdpr_class": "none",
+         "method": "the UTC calendar day the values describe"},
+        {"name": "t2m_mean_c", "type": "float32", "nullable": true, "units": "degC", "gdpr_class": "none",
+         "method": "2 m temperature, daily mean of hourly values, UTC day (derived-era5-land-daily-statistics), K - 273.15"},
+        {"name": "t2m_min_c", "type": "float32", "nullable": true, "units": "degC", "gdpr_class": "none",
+         "method": "2 m temperature, daily minimum of hourly values, UTC day, K - 273.15"},
+        {"name": "t2m_max_c", "type": "float32", "nullable": true, "units": "degC", "gdpr_class": "none",
+         "method": "2 m temperature, daily maximum of hourly values, UTC day, K - 273.15"},
+        {"name": "swvl1_m3m3", "type": "float32", "nullable": true, "units": "m3 m-3", "gdpr_class": "none",
+         "method": "volumetric soil water layer 1 (0-7 cm), daily mean of hourly values, UTC day"},
+        {"name": "tp_mm", "type": "float32", "nullable": true, "units": "mm per day", "gdpr_class": "none",
+         "method": "total precipitation over the UTC day: reanalysis-era5-land value at 00:00 UTC of the next day (accumulation since 00:00 of this day), m x 1000"},
+        {"name": "ssrd_mj_m2", "type": "float32", "nullable": true, "units": "MJ m-2 per day", "gdpr_class": "none",
+         "method": "surface solar radiation downwards over the UTC day: value at 00:00 UTC of the next day, J m-2 / 1e6"},
+        {"name": "product", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "'final' (ERA5-Land expver 0001) or 'ERA5T' (expver 0005, preliminary; replaced by final in a later edition)"}
+      ]
+    }
+  ]
+}

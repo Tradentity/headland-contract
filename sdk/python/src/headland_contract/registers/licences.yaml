@@ -1,0 +1,266 @@
+# Headland's licence register for sources Headland itself collects (charter P5, design §7.1).
+# Same format as Field Lens's catalogue/licences.yaml. A source is accepted for the platform only when
+# `conditions` carries accepted_for_platform, accepted_by, accepted_on, basis, share_max and redistribution,
+# and its attribution is non-empty (src/register.rs).
+sources:
+  era5-land:
+    licence: CC-BY-4.0
+    attribution: "Generated using Copernicus Climate Change Service information [year]. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."
+    republish: "yes"
+    held_years: []
+    conditions:
+      # Accepted by Guy on 2026-11-24 (decision W3).
+      accepted_for_platform: true
+      accepted_by: Guy Cuthbert
+      accepted_on: 2026-11-24
+      basis: "CDS products moved from the Licence to use Copernicus Products to CC BY 4.0 on 2025-07-02 (ECMWF announcement; CDS licence page cc-by). Guy accepted the CDS terms for ERA5-Land on 2026-11-24 (crop-data/weather/REQUESTS.json) and accepted this record for the platform the same day."
+      redistribution: allowed
+      share_max: public
+      attribution_required: true
+      notes: "Cite: Munoz Sabater, J. (2019) ERA5-Land hourly data from 1950 to present, C3S CDS, doi:10.24381/cds.e2161bac; Munoz-Sabater et al. (2021) ESSD 13, 4349-4383, doi:10.5194/essd-13-4349-2021; and ERA5-Land post-processed daily statistics from 1950 to present, C3S CDS, doi:10.24381/cds.e9c9c792."
+
+  # ---- from Field Lens catalogue/licences.yaml @ d7e11ef (Tradentity/field-lens): platform-accepted sources (L1, D3)
+  crome:
+    licence: OGL-UK-3.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    attribution: © Rural Payments Agency copyright and/or database right 2024. Licensed under the Open Government Licence v3.0
+    republish: 'yes'
+    held_years: []
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'public confirmed by the sponsor 2026-11-20 (the 2026-11-18 OGL v3 decision, field-lens-crop#22, extends to onward
+        public redistribution). checked: 2026-11-20. data.gov.uk records for CROME 2016-2024 all show licence Open Government
+        Licence; 2018, 2019 and 2021 name OGL (c) Rural Payments Agency with no version URL, presented under OGL v3 by sponsor
+        decision 2026-11-18 (field-lens-crop#22). held_years is empty: any year added there stays held and outside this acceptance.
+        Evidence: https://data.gov.uk/dataset/0f52fe52-80f6-4aa7-bee2-afb9a320f631/crop-map-of-england-crome-2024 and OGL v3 text.'
+    notes: Modelled crop classification per hexagon — always show probability; low per-hex confidence for some crops (e.g. potatoes).
+      2016-2019 are published without a probability (NULL), 2016-2019 and 2025 have no statement about accuracy beyond the specification
+      PDFs.
+    checked: 2026-11-20
+  crome-gop:
+    licence: OGL-UK-3.0
+    url: https://www.data.gov.uk/dataset/bff7e0d5-e813-45ad-bb0e-7321dc042d72/rpa-crop-map-of-england-features-and-events-ground-observation-points-2024
+    attribution: © Rural Payments Agency copyright and/or database right 2024. Licensed under the Open Government Licence v3.0
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'public is deliberate: the OGL grant governs despite the All rights reserved text, and the data is point observations
+        with no personal data. checked: 2026-11-20. data.gov.uk record bff7e0d5-e813-45ad-bb0e-7321dc042d72: licence Open Government
+        Licence v3.0 (DSP); no public access constraints; copyright statement (c) Rural Payments Agency copyright and/or database
+        right 2024 (record text adds All rights reserved; the OGL grant governs). Evidence: the dataset URL in this entry and
+        OGL v3 text.'
+    notes: 'Evidence: data.gov.uk record "RPA Crop Map of England features and events Ground Observation Points 2024" (publisher
+      Rural Payments Agency; licence "Open Government Licence"; "Access constraints: There are no public access constraints to
+      this data"; footer "All content is available under the Open Government Licence v3.0"). The 2023 Basic collection''s summary
+      states "RPA''s GOP use the Open Government Licence v3.0 ... Attribution statement: © Rural Payments Agency copyright and/or
+      database right 2023". No personal data (surveyor = Cyient Europe Ltd contractor / RPA; no names). Observed crops are surveyor
+      records at fixed sample points (>11,000 in 2024, 32 zones) — a stratified sample, not a census.'
+    checked: 2026-11-20
+    held_years: []
+  fiboa-uk:
+    licence: CC-BY-4.0
+    url: https://zenodo.org/records/11110206
+    attribution: UKFields © Samuel Bancroft & Jake Wilkins (University of Leeds), CC BY 4.0, https://doi.org/10.5281/zenodo.11110206
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. Zenodo API https://zenodo.org/api/records/11110206: license.id cc-by-4.0, UKFields v1.0.0,
+        creators Bancroft (Leeds) and Wilkins. CC BY 4.0 s2(a)(1) grants reproduce and Share in whole or part; s3(a)(1) requires
+        creator attribution (https://creativecommons.org/licenses/by/4.0/legalcode.en). Attribution string must travel.'
+    notes: 'Evidence (Zenodo REST API https://zenodo.org/api/records/11110206, read 2026-11-12): metadata.license.id = "cc-by-4.0",
+      title "UKFields", version 1.0.0, published 2024-05-03, creators Samuel Bancroft (University of Leeds) and Jake Wilkins,
+      DOI 10.5281/zenodo.11110206; file ukfields.parquet 234,203,207 bytes, md5 c058591841b06e97be02f0605e27f597. CC BY 4.0 permits
+      copy, redistribution and commercial use with attribution. The fiboa collection metadata embedded in the parquet says `license:
+      proprietary` with the template description ''Describe the dataset here.'' — a fiboa-CLI placeholder; the Zenodo record is
+      the authoritative statement. Auto-delineated from 2021 Sentinel-2 imagery (Segment Anything), masked to cropland: indicative
+      geometry, not a legal boundary, grassland under-captured. Actual CRS EPSG:27700 (atlas said 4326).'
+    checked: 2026-11-20
+    held_years: []
+  june-survey-eng:
+    licence: OGL-UK-3.0
+    url: https://www.gov.uk/government/statistical-data-sets/structure-of-the-agricultural-industry-in-england-and-the-uk-at-june
+    attribution: 'Source: Defra, June Survey of Agriculture and Horticulture (England). Contains public sector information licensed
+      under the Open Government Licence v3.0.'
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. gov.uk dataset page footer: All content is available under the Open Government Licence v3.0,
+        except where otherwise stated; (c) Crown copyright. Evidence: https://www.gov.uk/government/statistical-data-sets/structure-of-the-agricultural-industry-in-england-and-the-uk-at-june
+        and OGL v3 text.'
+    notes: 'Evidence: gov.uk dataset page footer — "All content is available under the Open Government Licence v3.0, except where
+      otherwise stated" / "© Crown copyright" (page last updated 22 Sep 2026). Loaded: the "County/unitary authority" ODS (structure-england-june-county-16apr26.ods,
+      published 16 Apr 2026) — England, regions and ~150 county/UA geographies, years 2024-2025: holdings, area farmed and crop
+      areas. Sample survey (commercial holdings), not a census: cells marked ''#'' are suppressed/unreliable and kept as NULL
+      with flag. Geography names are Defra''s own (NUTS3-like groupings such as "North and North East Lincolnshire") and are mapped
+      to GSS codes only where an exact match exists.'
+    checked: 2026-11-20
+    held_years: []
+  os-boundary-line:
+    licence: OGL-UK-3.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    attribution: Contains OS data © Crown copyright and database right 2026
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. OGL v3 permits copy, publish, distribute, adapt and commercial use with attribution. Evidence:
+        https://docs.os.uk/os-downloads/products/areas-and-zones-portfolio/boundary-line (Boundary-Line is available under OGL
+        v3; use the OS attribution statement in the licence file shipped with the data) and https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/.
+        OGL excludes personal data and third-party rights.'
+    notes: OS OpenData under OGL v3. Keyless download via the OS Downloads API.
+    checked: 2026-11-20
+    held_years: []
+  rpa-parcel-points:
+    licence: OGL-UK-3.0
+    url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+    attribution: © Rural Payments Agency. Contains public sector information licensed under the Open Government Licence v3.0
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. data.gov.uk record ed6f8d0e-df4f-4027-b4e3-ee43d7cebf35 (RPA Parcel Points England): licence
+        Open Government Licence; no public access constraints; use subject to the licence. Evidence: https://data.gov.uk/api/3/action/package_show?id=ed6f8d0e-df4f-4027-b4e3-ee43d7cebf35
+        and the OGL v3 text. Record attribution statement is exactly (c) Rural Payments Agency (no year required); the register
+        string adds the OGL line. Parcel centroids; no personal data.'
+    notes: Published via Defra Data Services Platform (OGC API Features). Stated 6-monthly; last revision 2025-04-09.
+    checked: 2026-11-20
+    held_years: []
+  scot-ag-census:
+    licence: OGL-UK-3.0
+    url: https://www.gov.scot/publications/results-from-the-scottish-agricultural-census-june-2026/documents/
+    attribution: 'Source: Scottish Government, June Agricultural Census. Contains public sector information licensed under the
+      Open Government Licence v3.0.'
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. gov.scot page footer: All content is available under the Open Government Licence v3.0, except
+        for graphic assets and where otherwise stated (c) Crown Copyright. Only tables are used, not graphic assets. Evidence:
+        https://www.gov.scot/publications/results-from-the-scottish-agricultural-census-june-2026/documents/ and OGL v3 text.
+        Disclosure-suppressed cells stay NULL.'
+    notes: 'Evidence: gov.scot site footer on every publication — "All content is available under the Open Government Licence
+      v3.0, except for graphic assets and where otherwise stated © Crown Copyright". Loaded: June 2026 main tables (region and
+      sub-region), "Cows and sheep in all parishes 2023" ad-hoc release (finest public geography: agricultural parish), and "Crops
+      and livestock by local authority 2005 to 2025". Cells marked ''c'' are disclosure-suppressed (<5 holdings or dominated by
+      ≤2) — kept as NULL with flag ''c'', never imputed. Crop areas are not published by parish for all of Scotland.'
+    checked: 2026-11-20
+    held_years: []
+
+  # ---- from crop-classifier catalogue/licences.yaml @ a249312 (Tradentity/crop-classifier): imagery (L1)
+  copernicus-s2-c1-l2a:
+    licence: Copernicus Sentinel Data Legal Notice (free, full and open access)
+    url: https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice
+    attribution: Contains modified Copernicus Sentinel data [year of the scenes]
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. Same Copernicus legal notice and clauses as copernicus-s2-l2a (Earth Search Collection 1 is
+        the same Sentinel-2 data). Evidence: https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice.
+        The grant is only ''in so far as it is lawful'' and the notice allows limits for third-party rights, security or service
+        disruption.'
+    notes: 'Earth Search collection `sentinel-2-c1-l2a` (Collection 1; the main S2 collection in `crop-obs` config). The legacy
+      entry above covers 2022, where C1 has a hole (TRACKER 1a: "ES S2 C1: 2022 hole"). Evidence: same `license`, rel=license
+      link, providers and DOIs as the legacy collection. L1 (2026-11-20): same notice read and confirmed; see the legacy entry.
+      The two collections can hold the same datatake: record the collection per scene.'
+    checked: 2026-11-20
+    held_years: []
+  copernicus-s2-l2a:
+    licence: Copernicus Sentinel Data Legal Notice (free, full and open access)
+    url: https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice
+    attribution: Contains modified Copernicus Sentinel data [year of the scenes]
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. EU legal notice (read from the PDF, now at https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice):
+        EU law grants free access for (a) reproduction; (b) distribution; (c) communication to the public; (d) adaptation, modification
+        and combination with other data; the user must inform recipients of the source with Copernicus Sentinel data [Year], and
+        for adapted or modified data Contains modified Copernicus Sentinel data [Year]. No warranty. Derived datasets (not scenes)
+        are what 1a publishes. The grant is only ''in so far as it is lawful'' and the notice allows limits for third-party rights,
+        security or service disruption.'
+    notes: 'Earth Search collection `sentinel-2-l2a` (https://earth-search.aws.element84.com/v1). Evidence: STAC `license: "proprietary"`
+      with a rel=license link to the notice above; providers ESA (producer), Sinergise and Element 84 (processors), AWS (host).
+      AWS Open Data (https://registry.opendata.aws/sentinel-2/): "Access to Sentinel data is free, full and open". DOIs in the
+      STAC record: cite-as 10.5270/S2_-742ikth; sci:doi 10.5270/s2_-znk9xsj (the two differ). L1 (2026-11-20) read the notice
+      PDF (the host moved to sentinels.copernicus.eu): reproduction, distribution and adaptation are granted; attribution strings
+      confirmed; `republish` now yes.'
+    checked: 2026-11-20
+    held_years: []
+  pc-s1-rtc:
+    licence: CC-BY-4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    attribution: Contains modified Copernicus Sentinel data [year of the scenes]. Radiometrically terrain corrected by Catalyst;
+      hosted by Microsoft Planetary Computer. Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+    republish: 'yes'
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-11-20
+      basis: DP1 Q10
+      share_max: team
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-11-20. STAC licence CC-BY-4.0 (rel=license https://creativecommons.org/licenses/by/4.0/), Microsoft
+        licensor, Catalyst processor. Underlying Sentinel-1 data falls under the same Copernicus notice, which permits distribution
+        and adaptation with the modified-data notice; CC BY 4.0 s2(a)(1) and s3(a)(1) need only attribution, so the two stack:
+        carry both credits (and the CC BY licence URL, s3(a)(1)). The Copernicus grant is only ''in so far as it is lawful''.
+        share_max kept at team: Planetary Computer terms of use are a JavaScript page that could not be read, and Microsoft''s
+        licensor claim over derived Copernicus data rests on the STAC label. Raise to public after a sponsor check. Evidence:
+        https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc.'
+    notes: 'Planetary Computer collection `sentinel-1-rtc` (https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc).
+      Evidence: `license: "CC-BY-4.0"`, rel=license link to the CC BY 4.0 text; providers Catalyst (processor), Microsoft (host,
+      licensor). Asset access needs a signed URL (SAS token); that is not a licence term. L1 (2026-11-20): the Copernicus notice
+      permits distribution and modification with ''Contains modified Copernicus Sentinel data [Year]''; CC BY 4.0 adds only attribution;
+      the attribution string carries both. `republish` now yes.'
+    checked: 2026-11-20
+    held_years: []

@@ -1,0 +1,19 @@
+{
+  "source_id": "crome",
+  "edition": "2024",
+  "url": [
+    "https://example.invalid/crome.zip"
+  ],
+  "retrieved_at": "2026-11-01T12:30:00Z",
+  "sha256": {
+    "b.parquet": "not-a-hash",
+    "a.zip": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+  },
+  "bytes": 2,
+  "licence": "OGL-3.0",
+  "row_count": 7,
+  "schema_hash": null,
+  "fetch_params": {
+    "k": 1
+  }
+}

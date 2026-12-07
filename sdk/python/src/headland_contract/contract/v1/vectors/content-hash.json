@@ -1,0 +1,72 @@
+{
+  "rule": "content_hash = sha256 of the UTF-8 bytes of the compact JSON (separators ',' and ':', no whitespace, non-ASCII written raw, not \\u-escaped) of the list of [name, sha256] pairs sorted by name then hash. Lake manifests use (file name, sha256); manifest v2 uses (<table>/<partition>, sha256).",
+  "vectors": [
+    {
+      "name": "field-lens-lake-vector",
+      "pairs": [
+        [
+          "b.parquet",
+          "bb"
+        ],
+        [
+          "a.parquet",
+          "aa"
+        ]
+      ],
+      "expected": "46ff06afd8d1d201d2a32b595f1f565807186e2cc0a60a8a09ac7fd27efc6a15",
+      "note": "shared with crop-core's content_hash_matches_field_lens"
+    },
+    {
+      "name": "lake-manifest-example",
+      "pairs": [
+        [
+          "a.zip",
+          "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+        ],
+        [
+          "b.parquet",
+          "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+        ]
+      ],
+      "expected": "c375e5315aaa3b6b967be778ddb856d0d95c6ab0338a8387b9987c73eb2d9e5f"
+    },
+    {
+      "name": "manifest-v2-example",
+      "pairs": [
+        [
+          "crop_code/part-0",
+          "afa6aafc0d9b79091d2779e1a052a64c731a1bd6c02d0a10800463fe918398f1"
+        ],
+        [
+          "fields/part-0",
+          "e0467e036d0df83918245d8385219f4848a4203dc3392ff8422bd163caceed4b"
+        ],
+        [
+          "fields/part-1",
+          "5646ef8721a04377e1949a8825b9c19135114be276c53d061fae3e4ad24af3ca"
+        ]
+      ],
+      "expected": "fddef29ed0bc69e7498b4cfc4085a55058c3063938506d72abf7547f96398b98"
+    },
+    {
+      "name": "empty",
+      "pairs": [],
+      "expected": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "non-ascii-name",
+      "pairs": [
+        [
+          "données/part-0",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ],
+        [
+          "a/part-0",
+          "1111111111111111111111111111111111111111111111111111111111111111"
+        ]
+      ],
+      "note": "names are hashed as raw UTF-8 (serde_json, orjson); Python json.dumps needs ensure_ascii=False",
+      "expected": "e315b925e16364c6f047e80fbbc230a0108c61ffb019ef46b87d872db64a6920"
+    }
+  ]
+}

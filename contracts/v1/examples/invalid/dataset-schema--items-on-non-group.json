@@ -1,0 +1,41 @@
+{
+  "name": "predictions-fixture",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "predictions",
+      "key": [
+        "field_id",
+        "as_of_date"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "as_of_date",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none"
+        },
+        {
+          "name": "classes",
+          "type": "string",
+          "nullable": false,
+          "items": "string",
+          "gdpr_class": "none"
+        },
+        {
+          "name": "p_calibrated",
+          "type": "group",
+          "nullable": false,
+          "items": "float32",
+          "gdpr_class": "none"
+        }
+      ]
+    }
+  ]
+}

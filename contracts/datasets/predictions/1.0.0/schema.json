@@ -1,0 +1,41 @@
+{
+  "name": "predictions",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "predictions",
+      "key": ["field_id", "geom_version", "season", "as_of_date"],
+      "year_column": "season",
+      "columns": [
+        {"name": "field_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "Headland field id (FL- + 12 Crockford base32 + check character); valid per is_valid_field_id. Spine: field_season (#27)"},
+        {"name": "geom_version", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "the fields geometry version the prediction was made on; (field_id, geom_version) joins fields for geometry, geom_hash, geom_source and publishable (no geometry here, #28)"},
+        {"name": "season", "type": "int32", "nullable": false, "gdpr_class": "none",
+         "method": "harvest year of the field-season; the year column for licence held-years checks"},
+        {"name": "as_of_date", "type": "date", "nullable": false, "gdpr_class": "none",
+         "method": "weekly in-season cutoff (UTC day): only observations up to this date were used. The latest as_of_date per field-season is the current call"},
+        {"name": "model_id", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "the one model chosen for this as_of_date (per-model vectors stay internal to crop-classifier)"},
+        {"name": "calibration_id", "type": "string", "nullable": true, "gdpr_class": "none",
+         "method": "the calibration applied to the model's scores to give p_calibrated; null on abstain rows that carry the M0 prior (no usable data)"},
+        {"name": "basis", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "which design and model produced the row (crop-classifier vocabulary)"},
+        {"name": "classes", "type": "group", "items": "string", "nullable": false, "gdpr_class": "none",
+         "method": "the full crop-classifier classes_v1 vector (codes resolved through Headland crop_code, ARCH-D4), ranked by p_calibrated, highest first; ties ranked by code. Same length as p_calibrated"},
+        {"name": "p_calibrated", "type": "group", "items": "float32", "nullable": false, "gdpr_class": "none",
+         "method": "calibrated probability per entry of classes, same order and length; sums to 1 within 1e-4"},
+        {"name": "top_class", "type": "string", "nullable": false, "gdpr_class": "none",
+         "method": "equals classes[0]"},
+        {"name": "abstain", "type": "bool", "nullable": false, "gdpr_class": "none",
+         "method": "true when the model makes no call: no usable data, or outside the area of applicability (see reasons). Abstain rows still carry the full classes / p_calibrated vector summing to 1 (the M0 prior when there is no usable data)"},
+        {"name": "reasons", "type": "group", "items": "string", "nullable": false, "gdpr_class": "none",
+         "method": "reason codes for abstain or caveats (crop-classifier vocabulary); may be empty"},
+        {"name": "in_aoa", "type": "bool", "nullable": false, "gdpr_class": "none",
+         "method": "inside the model's area of applicability"},
+        {"name": "trained_on", "type": "bool", "nullable": false, "gdpr_class": "none",
+         "method": "true when this field-season's label (e.g. an RPA ground observation point) was used to fit the model that made the row. Rows at GOP fields come from held-out folds or carry trained_on = true (in national inference every GOP field-season is trained_on = true); consumers exclude or caveat trained_on rows (#28: leakage, not GDPR)"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+# Headland contracts
+
+The source of truth for every format Headland shares with other products (ARCH-D1, migration M1; tracking #22).
+Consumers do not copy these definitions: they use types generated from them (M1b) and pin a contract tag.
+
+```
+contracts/
+  v1/
+    manifest.schema.json        edition manifest v2 (+ Status, LicenceRecord, InputRef, FileEntry, ...)
+    status.schema.json          status.json (refers to manifest.schema.json#/$defs/Status)
+    lake-manifest.schema.json   publisher-lake manifest v1 (raw/<source>/<edition>/manifest.json)
+    dataset-schema.schema.json  the per-dataset schema.json format
+    examples/valid/<schema>--<what>.json     must validate (real Headland output where possible)
+    examples/invalid/<schema>--<why>.json    must be refused
+    vectors/content-hash.json   the content_hash rule and test vectors every language must reproduce
+  datasets/<name>/<version>/schema.json      registered dataset contracts (charter H1), e.g. crop-inputs 1.0.0
+```
+
+## Rules
+
+- **Versioned twice.** The format family is versioned by directory (`v1`); each dataset contract by semver
+  (minor: a nullable column added; major: anything else, needs Guy's approval and runs side by side with the
+  previous major for one release; readers refuse an unknown major). `crop-inputs` 1.0.0 is canonical (ARCH-D2).
+- **Contract first.** A format change lands here first, with examples and, for a hash rule, vectors; then
+  Headland's code; then the producers; then the consumers (charter P8).
+- **Protected.** `contracts/` is in the Architecture lane: changes need Guy's one-word "Approved".
+- **Compatibility checks** (both run in CI):
+  - `tests/contract/check_contracts.py` (Python, pinned `jsonschema`): schemas valid; valid examples validate,
+    invalid ones are refused; dataset contracts validate and sit at `<name>/<version>`; vectors reproduce.
+  - `tests/contracts.rs` (Rust): Headland's own types parse and round-trip every valid example, reproduce every
+    vector, refuse the structural invalid examples, and pass every dataset contract through the schema gate.
+  - `tests/crop_inputs_compat.rs` (Rust): every registered version is a legal successor of the one before it in
+    its major (`DatasetSchema::check_successor_of`), and readers of each take the other (`check_reads`); for
+    `crop-inputs` 1.0.0 and 1.0.1 this is also run on Parquet parts. A patch may change only `method` text.
+- **content_hash** is hashed over raw UTF-8 JSON (non-ASCII not escaped). In Python that means
+  `json.dumps(..., separators=(",", ":"), ensure_ascii=False)`; the vectors include a non-ASCII name to catch it.
+
+## Generated types (M1b)
+
+| | Rust | Python |
+|---|---|---|
+| Package | `crates/headland-contract` | `sdk/python` (`headland_contract`) |
+| Generator (pinned) | cargo-typify 0.8.0 | datamodel-code-generator 0.91.0 (`scripts/contract-gen/requirements.lock`), `--formatters builtin` |
+| Install | `headland-contract = { git = "https://github.com/Tradentity/headland", tag = "contract-v1.4.1" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland@contract-v1.4.1#subdirectory=sdk/python"` |
+| Entry points | `parse_manifest`, `parse_status`, `parse_lake_manifest`, `parse_dataset_schema`, `content_hash` | same names |
+| Platform registers (1.3.0, M2b) | `registers::{LICENCES, GDPR}` | `register_path("licences" \| "gdpr")` |
+
+- `scripts/gen-contracts.sh` regenerates both; `--check` (CI job `contracts`) fails on any drift.
+- Use the `parse_*` functions, not raw deserialisation. They add the rules the generators do not enforce
+  (cargo-typify: `const`, `minItems`, `not`; pydantic: `not`) and check that a manifest's `content_hash`
+  matches its files. Both languages refuse every invalid example, with no exceptions.
+- Python models serialise under the contract's field names (`schema`, not `schema_`) by default.
+- `contracts/VERSION` is the package version (crate, Python package and `CONTRACT_VERSION` must equal it). A
+  change to it on `main` makes CI tag `contract-v<VERSION>` (`.github/workflows/contract-tag.yml`).
+- Both repos are private: consumers fetch with the org GitHub App token they already use for the binary.
+
+## Parquet stamp (M1c)
+
+Every part of an edition carries `headland.contract = <dataset>@<semver>` in its footer key-value metadata, equal
+to the edition's `schema.json`. Headland's `publish` and `verify` enforce it (`docs/publish-input.md`); readers
+check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1d).
+
+## Added in contract 1.1.0 (M3)
+
+- `vectors/field-id.json`: the Field Lens field-id rule (`FL-` + 12 Crockford base-32 + mod-37 check, URL-safe
+  `I L O U _` for 32..36), with valid ids minted by Field Lens's own code and invalid ones tagged with the reason.
+  `is_valid_field_id` in both packages. Minting stays in Field Lens until M4.
+- `datasets/crop_code/1.0.0`: one row per CROME land-use code; RPA's label and land-cover block, Headland's
+  curated `crop_group` (`catalogue/crop_groups.yaml`). Built by `tools/crop-code` from the RPA lookups in a `crome`
+  raw lake edition.
+
+## Rolling out a format feature (Architect, 2026-11-25)
+
+A dataset may use a schema-format feature (for example `items` or `date`, contract 1.2.0) **only once every one of
+its consumers pins a contract package and binary that support it**: older readers refuse the unknown field or
+dtype. Order: the format lands here, consumers bump their pins, then the producer starts using it.
+
+JSON files under `contracts/` keep their formatting and characters when edited (no re-dumping; non-ASCII stays
+as written, not `\u` escapes), so diffs show only the real change.
