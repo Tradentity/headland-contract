@@ -41,7 +41,7 @@ contracts/
 |---|---|---|
 | Package | `crates/headland-contract` | `sdk/python` (`headland_contract`) |
 | Generator (pinned) | cargo-typify 0.8.0 | datamodel-code-generator 0.91.0 (`scripts/contract-gen/requirements.lock`), `--formatters builtin` |
-| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.4.2" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.4.2#subdirectory=sdk/python"` |
+| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.5.0" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.5.0#subdirectory=sdk/python"` |
 | Entry points | `parse_manifest`, `parse_status`, `parse_lake_manifest`, `parse_dataset_schema`, `content_hash` | same names |
 | Platform registers (1.3.0, M2b) | `registers::{LICENCES, GDPR}` | `register_path("licences" \| "gdpr")` |
 
@@ -68,6 +68,30 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
 - `datasets/crop_code/1.0.0`: one row per CROME land-use code; RPA's label and land-cover block, Headland's
   curated `crop_group` (`catalogue/crop_groups.yaml`). Built by `tools/crop-code` from the RPA lookups in a `crome`
   raw lake edition.
+
+## Added in contract 1.5.0 (`fields`, engineering#48, headland#84)
+
+- `datasets/fields/1.0.0`: the national field registry, **produced by Headland only** (engineering#48 Q1). Five
+  tables: `fields` (active fields), `field_geom_history` (every version with its outline; validity by edition, not
+  real-world dates), `field_changes`, `field_alias` (retired FL- ids only), `field_parcel` (as crop-inputs 1.0.1).
+  The rest of the contract is typed in `src/fields.rs`: value sets, invariants (`check_invariants`,
+  `check_geometry`, `check_schema`) and the manifest notes `fields_notes` (coverage by nation and layer, history
+  gaps, seed source; `publish.json` field of the same name, required for a `fields` edition, refused elsewhere).
+- `vectors/geom-fingerprint.json`: Headland's geometry fingerprint `hl-geomfp-v1` (Q8: no GEOS): 2D WKB, round
+  each coordinate to 0.01 m (half away from zero), SHA-256 over a fixed integer encoding, written `hl1:<hex>`.
+  Reproduced in Rust (`headland::fields::geom_fingerprint`) and independently in Python (`check_contracts.py`).
+- Phase 1 seeds 1.0.0 from `crop-inputs@20261126T094620` with every id, `geom_version` and parcel link
+  identical; fingerprints are computed with the new rule (they are not FM2's md5). The 53 fields at version 2
+  start their history at version 2 (`fields_notes.history_gaps`).
+- **Enforced by `publish`** for dataset `fields`: the schema equals a registered version (`fields::REGISTERED`);
+  `fields_notes` are present and valid; audience `public`; licence records with attribution for `fiboa-uk`
+  (UKFields, CC BY 4.0) and `rpa-parcel-points` (RPA, OGL v3); the history guard (`fieldguard`).
+- **Library checks** (publish reads no rows): `check_invariants`, `check_geometry` (including `geom_hash` equal to
+  the outline's fingerprint) and `check_notes_against` (coverage counts and history gaps equal the rows). The seed
+  builder runs them before publishing; the A6 tests run them offline and nightly.
+- `fields` is keyed `field_id` (active fields only), where crop-inputs `fields` is keyed `(field_id,
+  geom_version)`: same columns, but a reader that relies on the key must take versions from `field_geom_history`.
+- Not checked: topological validity (self-intersection) of outlines, which needs GEOS.
 
 ## Rolling out a format feature (Architect, 2026-11-25)
 
