@@ -1,0 +1,415 @@
+{
+  "name": "fields",
+  "version": "1.0.1",
+  "tables": [
+    {
+      "name": "fields",
+      "key": [
+        "field_id"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "FL- field id: FL- + 12 Crockford base-32 characters + mod-37 check character (contracts/v1/vectors/field-id.json). Opaque, never reused. Headland is the only minter (engineering#48 Q1); seed ids are copied unchanged from crop-inputs@20261126T094620."
+        },
+        {
+          "name": "geom_version",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "version of this field's outline; starts at 1 and only rises under a kept field_id. Seed fields start their history at the version they held in crop-inputs@20261126T094620 (53 fields start at 2; manifest fields_notes.history_gaps)."
+        },
+        {
+          "name": "geom_hash",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Headland geometry fingerprint, rule hl-geomfp-v1 (contracts/v1/vectors/geom-fingerprint.json): coordinates rounded to 0.01 m, then SHA-256; written 'hl1:' + 64 lower-case hex. Not FM2's md5 (engineering#48 Q8)"
+        },
+        {
+          "name": "layer",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "outline source: ukfields (UKFields polygon, unmodified) | rpa-cell (Voronoi cell of an RPA parcel point clipped by UKFields outlines; England only). New values only by a minor version; grower uploads are never in a fields edition"
+        },
+        {
+          "name": "is_proxy",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "true when the outline is a parcel-point proxy (layer rpa-cell)"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "active (every row; retired ids are only in field_alias)"
+        },
+        {
+          "name": "nation",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "nation of the field centroid, as in the seed source (crop-inputs fields.nation); values listed in manifest fields_notes.coverage"
+        },
+        {
+          "name": "county",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "county of the field centroid (os-boundary-line; null outside its coverage)"
+        },
+        {
+          "name": "area_ha",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "ha",
+          "method": "planar area of geometry in EPSG:27700 (outer rings minus holes); within 0.1% of the area computed from geometry"
+        },
+        {
+          "name": "boundary_conf",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "boundary confidence of the layer, 0..1 (ukfields 0.97, rpa-cell 0.77 in the seed)"
+        },
+        {
+          "name": "publishable",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "true on every row: no grower uploads, no org rows"
+        },
+        {
+          "name": "source_key",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "key of the source object: UKFields id (ukfields) or normalised parcel_ref (rpa-cell); null where the seed could not derive it (counted in the seed report)"
+        },
+        {
+          "name": "source_edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "source edition of the outline, <source>@<edition>, e.g. fiboa-uk@v1.0.0 or rpa-parcel-points@<DSP modified date>"
+        },
+        {
+          "name": "geometry",
+          "type": "binary",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "EPSG:27700 WKB",
+          "method": "outline as 2D WKB MultiPolygon, EPSG:27700; rings closed, at least 4 points each"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "current outline of each active field; versions over time are in field_geom_history, seasons in field_season (headland#27)"
+    },
+    {
+      "name": "field_geom_history",
+      "key": [
+        "field_id",
+        "geom_version"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "FL- field id: FL- + 12 Crockford base-32 characters + mod-37 check character (contracts/v1/vectors/field-id.json). Opaque, never reused. Headland is the only minter (engineering#48 Q1); seed ids are copied unchanged from crop-inputs@20261126T094620."
+        },
+        {
+          "name": "geom_version",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "version of this field's outline; starts at 1 and only rises under a kept field_id. Seed fields start their history at the version they held in crop-inputs@20261126T094620 (53 fields start at 2; manifest fields_notes.history_gaps)."
+        },
+        {
+          "name": "geom_hash",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Headland geometry fingerprint, rule hl-geomfp-v1 (contracts/v1/vectors/geom-fingerprint.json): coordinates rounded to 0.01 m, then SHA-256; written 'hl1:' + 64 lower-case hex. Not FM2's md5 (engineering#48 Q8)"
+        },
+        {
+          "name": "layer",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "outline source: ukfields (UKFields polygon, unmodified) | rpa-cell (Voronoi cell of an RPA parcel point clipped by UKFields outlines; England only). New values only by a minor version; grower uploads are never in a fields edition"
+        },
+        {
+          "name": "is_proxy",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "true when the outline is a parcel-point proxy (layer rpa-cell)"
+        },
+        {
+          "name": "area_ha",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "ha",
+          "method": "planar area of geometry in EPSG:27700 (outer rings minus holes); within 0.1% of the area computed from geometry"
+        },
+        {
+          "name": "boundary_conf",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "boundary confidence of the layer, 0..1 (ukfields 0.97, rpa-cell 0.77 in the seed)"
+        },
+        {
+          "name": "source_edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "source edition of the outline, <source>@<edition>, e.g. fiboa-uk@v1.0.0 or rpa-parcel-points@<DSP modified date>"
+        },
+        {
+          "name": "valid_from_edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "the fields edition in which this version first appeared (system time, not a real-world date). For the seed: the seed edition itself"
+        },
+        {
+          "name": "valid_to_edition",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "null while the version is current; else the fields edition that superseded or retired it"
+        },
+        {
+          "name": "end_reason",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "null while current; else geom_update | split | merge | promote | retire. Set together with valid_to_edition"
+        },
+        {
+          "name": "geometry",
+          "type": "binary",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "EPSG:27700 WKB",
+          "method": "outline as 2D WKB MultiPolygon, EPSG:27700; rings closed, at least 4 points each"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "append-only history of every outline version, valid by fields edition (system time); guarded by src/fieldguard.rs"
+    },
+    {
+      "name": "field_changes",
+      "key": [
+        "event_id"
+      ],
+      "columns": [
+        {
+          "name": "event_id",
+          "type": "int64",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "event number, unique across all editions of fields; rises with each edition"
+        },
+        {
+          "name": "edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "the fields edition the event belongs to"
+        },
+        {
+          "name": "event",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "seed (field carried unchanged from the seed source) | mint | inherit | geom_update | split | merge | promote | retire"
+        },
+        {
+          "name": "old_id",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "field id before the event (null for seed and mint)"
+        },
+        {
+          "name": "new_id",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "field id after the event (null for retire)"
+        },
+        {
+          "name": "iou",
+          "type": "float32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "intersection over union, old vs new outline (inherit, geom_update)"
+        },
+        {
+          "name": "old_share",
+          "type": "float32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the old outline in the new one (split, merge)"
+        },
+        {
+          "name": "new_share",
+          "type": "float32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the new outline in the old one (split, merge)"
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "nullable": true,
+          "gdpr_class": "none",
+          "method": "JSON object with event-specific detail"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "lineage events keyed by fields edition, not by year"
+    },
+    {
+      "name": "field_alias",
+      "key": [
+        "alias_id",
+        "field_id"
+      ],
+      "columns": [
+        {
+          "name": "alias_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "retired FL- field id (never an active one)"
+        },
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "active field it resolves to"
+        },
+        {
+          "name": "relation",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "split | merged | absorbed | retired"
+        },
+        {
+          "name": "rank",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "1 = the target with the largest share"
+        },
+        {
+          "name": "share",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the retired field now in this target; shares of one alias_id sum to 1 ± 0.001"
+        },
+        {
+          "name": "n_targets",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "number of targets of this alias_id"
+        },
+        {
+          "name": "created_edition",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "the fields edition that retired alias_id"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "resolves retired FL- ids to active fields, flattened; FL legacy v1 aliases stay in Field Lens"
+    },
+    {
+      "name": "field_parcel",
+      "key": [
+        "field_id",
+        "parcel_ref"
+      ],
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "active field id (in fields)"
+        },
+        {
+          "name": "parcel_ref",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "RPA parcel reference"
+        },
+        {
+          "name": "parcel_share",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the parcel inside the field"
+        },
+        {
+          "name": "field_share",
+          "type": "float32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "share of the field inside the parcel"
+        },
+        {
+          "name": "method",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "crosswalk method"
+        },
+        {
+          "name": "confidence",
+          "type": "float32",
+          "nullable": true,
+          "gdpr_class": "none",
+          "units": "0-1",
+          "method": "crosswalk confidence"
+        },
+        {
+          "name": "is_primary",
+          "type": "bool",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "true for the parcel's primary field (the field holding the parcel point, else the largest parcel_share); exactly one per parcel_ref, as in FM2. A field may be primary for several parcels or none"
+        }
+      ],
+      "year_independent": true,
+      "year_independent_reason": "field-to-parcel crosswalk of the current RPA parcel snapshot; same columns and types as crop-inputs field_parcel 1.0.1"
+    }
+  ]
+}

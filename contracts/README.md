@@ -41,7 +41,7 @@ contracts/
 |---|---|---|
 | Package | `crates/headland-contract` | `sdk/python` (`headland_contract`) |
 | Generator (pinned) | cargo-typify 0.8.0 | datamodel-code-generator 0.91.0 (`scripts/contract-gen/requirements.lock`), `--formatters builtin` |
-| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.5.0" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.5.0#subdirectory=sdk/python"` |
+| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.5.1" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.5.1#subdirectory=sdk/python"` |
 | Entry points | `parse_manifest`, `parse_status`, `parse_lake_manifest`, `parse_dataset_schema`, `content_hash` | same names |
 | Platform registers (1.3.0, M2b) | `registers::{LICENCES, GDPR}` | `register_path("licences" \| "gdpr")` |
 
@@ -68,6 +68,16 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
 - `datasets/crop_code/1.0.0`: one row per CROME land-use code; RPA's label and land-cover block, Headland's
   curated `crop_group` (`catalogue/crop_groups.yaml`). Built by `tools/crop-code` from the RPA lookups in a `crome`
   raw lake edition.
+
+## Changed in contract 1.5.1 (`fields`, engineering#48)
+
+- `fields` **1.0.1** (method text only, C-120 patch; 1.0.0 kept): `field_parcel.is_primary` is **exactly one
+  primary field per parcel** (the field holding the parcel point, else the largest `parcel_share`), as in FM2.
+  1.0.0 said "at most one per field", which the real seed source breaks: 200,751 fields are primary for several
+  parcels, and every one of the 2,686,103 parcels has exactly one primary field. Headland's `check_invariants` now
+  refuses a parcel with no or several primary fields (for both versions; no `fields` edition exists).
+  `crop-inputs` 1.0.1 has the same ambiguous wording ("the field's primary parcel"); its data follows the
+  per-parcel rule.
 
 ## Added in contract 1.5.0 (`fields`, engineering#48, headland#84)
 
