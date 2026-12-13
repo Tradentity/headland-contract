@@ -4,7 +4,7 @@
 and fails on any difference. The package also ships the schemas and the content_hash vectors it was generated
 from (`contract/v1/`), and Headland's platform registers (`registers/`, M2b). Install by tag, never a branch:
 
-    uv add "headland-contract @ git+https://github.com/Tradentity/headland@contract-v1.4.1#subdirectory=sdk/python"
+    uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.4.2#subdirectory=sdk/python"
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from .models.dataset_schema import DatasetSchema
 from .models.lake_manifest import HeadlandLakeManifestV1ContractV1 as LakeManifest
 from .models.manifest import LicenceRecord, ManifestV2, Status
 
-CONTRACT_VERSION = "1.4.1"
+CONTRACT_VERSION = "1.4.2"
 #: Parquet key-value metadata key carrying "<dataset>@<semver>" in every part (ARCH-D2, M1c).
 PARQUET_CONTRACT_KEY = "headland.contract"
 
