@@ -66,7 +66,7 @@ sources:
       this data"; footer "All content is available under the Open Government Licence v3.0"). The 2023 Basic collection''s summary
       states "RPA''s GOP use the Open Government Licence v3.0 ... Attribution statement: © Rural Payments Agency copyright and/or
       database right 2023". No personal data (surveyor = Cyient Europe Ltd contractor / RPA; no names). Observed crops are surveyor
-      records at fixed sample points (>11,000 in 2024, 32 zones) — a stratified sample, not a census.'
+      records at fixed sample points (>11,000 in 2024, 32 zones) — a stratified sample, not a census. 2025 (checked 2026-12-02): DSP catalogue record 5ab8d86d-1e14-4630-9fd0-e1a459420409 "RPA Ground Observation Points 2025" (modified 2026-07-16, metadataModified 2026-07-31): licence Open Government Licence v3 (nationalarchives.gov.uk/doc/open-government-licence/version/3/); useLimitationStatement "There are no public access constraints to this data"; entitlements PUBLIC read; attributionStatement still reads "... database right 2024. All rights reserved" (copied from 2024; the OGL grant governs, as for 2024). Columns (2025): renamed from 2024 and adds provenance, tilling_event, biodiversity, sfi_code (SFI action type, not an agreement id); no personal data (headland#112).'
     checked: 2026-11-20
     held_years: []
   fiboa-uk:

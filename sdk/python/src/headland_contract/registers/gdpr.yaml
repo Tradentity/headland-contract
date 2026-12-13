@@ -7,11 +7,29 @@ sources:
   crome-gop:
     source:
       class: business
-      notes: Surveying contractor (all values 'Cyient' in the 2024 lake edition); not exported
+      notes: Surveying contractor (all values 'Cyient' in the 2024 lake edition; 'CYIENT' in 2025); not exported
+    sfi_code:
+      class: none
+      notes: 2025 column. SFI action type code (e.g. AHL2, NUM3), not an agreement reference; no holder or agreement id
+        (headland#112, checked 2026-12-02 on 200 live features). With the point location it could hint which holding has an
+        action, as location alone already could in 2024.
+    tilling_event:
+      class: none
+      notes: 2025 column. Surveyor's Y/N observation of tillage at the point; no person data.
+    biodiversity:
+      class: none
+      notes: 2025 column. Surveyor's Y/N biodiversity flag at the point; no person data.
   fiboa-uk: {}
   june-survey-eng: {}
   os-boundary-line: {}
-  rpa-parcel-points: {}
+  rpa-parcel-points:
+    parcel_reference:
+      class: none
+      notes: RPA land-parcel id (OS sheet plus parcel number, e.g. ST64690578); not personal on its own. It becomes an
+        indirect identifier of a holding (and of a sole trader) when joined with holder, payment or land-registry data, so any
+        such join needs a new GDPR review before it is built (headland#123, 2026-12-02). Field Lens's existing parcel to
+        payee/holder joins are already covered by its own GDPR register; this note is about new joins. The DSP feature id
+        behaves the same.
   scot-ag-census:
     '*':
       class: none
