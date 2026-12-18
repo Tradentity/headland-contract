@@ -81,9 +81,11 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
 - Rules (headland#27, adopted as written): past seasons use the current geometry; a better geometry makes a new
   `geom_version`, active in every season, and the old rows `superseded`. Season-level products (predictions,
   labels, yields) key on `(field_id, geom_version, season)`, never a bare `field_id`.
+- `year_column: season` (harvest years). The `fields` licences have empty `held_years` today; if one gains
+  them, its `years` must list harvest years covering every season published.
 - First edition: seasons 2016-2027 (Guy, 18 Dec). Phase 1 `fields` has one version per field, so every row is
   `active`.
-- Invariants are typed in Headland (as for `fields`): exactly one `active` per `(field_id, season)`; every
+- Invariants are typed in Headland (as for `fields`): exactly one `active` per `(field_id, season)` unless every row for that field and season is `retired` (then none); every
   `(field_id, geom_version)` is in the input `fields` edition; every season in `seasons` has rows and no other
   does; `seasons` is contiguous and each window follows the rule.
 

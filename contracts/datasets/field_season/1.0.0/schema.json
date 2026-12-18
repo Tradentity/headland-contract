@@ -37,7 +37,7 @@
           "type": "string",
           "nullable": false,
           "gdpr_class": "none",
-          "method": "active | superseded | retired, per (field_id, geom_version, season). active: the geometry to use for this season, exactly one per (field_id, season) that has rows. superseded: an older geometry, kept for lineage after a better one recomputed the season. retired: the field does not exist in this season. Past seasons use the current geometry: a new geom_version becomes active in every season and the old one becomes superseded. Season-level products key on (field_id, geom_version, season), never a bare field_id"
+          "method": "active | superseded | retired, per (field_id, geom_version, season). active: the geometry to use for this season, exactly one per (field_id, season), unless every row for that field and season is retired (then none). superseded: an older geometry, kept for lineage after a better one recomputed the season. retired: the field does not exist in this season. Past seasons use the current geometry: a new geom_version becomes active in every season and the old one becomes superseded. Season-level products key on (field_id, geom_version, season), never a bare field_id"
         }
       ]
     },
