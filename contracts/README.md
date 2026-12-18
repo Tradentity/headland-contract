@@ -41,7 +41,7 @@ contracts/
 |---|---|---|
 | Package | `crates/headland-contract` | `sdk/python` (`headland_contract`) |
 | Generator (pinned) | cargo-typify 0.8.0 | datamodel-code-generator 0.91.0 (`scripts/contract-gen/requirements.lock`), `--formatters builtin` |
-| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.5.1" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.5.1#subdirectory=sdk/python"` |
+| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.6.0" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.6.0#subdirectory=sdk/python"` |
 | Entry points | `parse_manifest`, `parse_status`, `parse_lake_manifest`, `parse_dataset_schema`, `content_hash` | same names |
 | Platform registers (1.3.0, M2b) | `registers::{LICENCES, GDPR}` | `register_path("licences" \| "gdpr")` |
 
@@ -68,6 +68,24 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
 - `datasets/crop_code/1.0.0`: one row per CROME land-use code; RPA's label and land-cover block, Headland's
   curated `crop_group` (`catalogue/crop_groups.yaml`). Built by `tools/crop-code` from the RPA lookups in a `crome`
   raw lake edition.
+
+## Added in contract 1.6.0 (`field_season`, engineering#12, headland#27)
+
+- `datasets/field_season/1.0.0`: the field-season spine, **produced by Headland only** from one `fields` edition
+  (named in the manifest's `inputs`). Shape as accepted on headland#27 (25 Nov): two tables, nothing copied from
+  `fields` (consumers join `field_geom_history` on `(field_id, geom_version)`).
+  - `field_season`, key `(field_id, geom_version, season)`, column `status`: `active` (exactly one per field and
+    season), `superseded` (an older geometry kept for lineage), `retired` (the field does not exist that season).
+  - `seasons`, key `season`: season y runs **1 Aug of y-1 to 31 Aug of y**, so consecutive seasons overlap in
+    August on purpose; windows do not partition the year.
+- Rules (headland#27, adopted as written): past seasons use the current geometry; a better geometry makes a new
+  `geom_version`, active in every season, and the old rows `superseded`. Season-level products (predictions,
+  labels, yields) key on `(field_id, geom_version, season)`, never a bare `field_id`.
+- First edition: seasons 2016-2027 (Guy, 18 Dec). Phase 1 `fields` has one version per field, so every row is
+  `active`.
+- Invariants are typed in Headland (as for `fields`): exactly one `active` per `(field_id, season)`; every
+  `(field_id, geom_version)` is in the input `fields` edition; every season in `seasons` has rows and no other
+  does; `seasons` is contiguous and each window follows the rule.
 
 ## Changed in contract 1.5.1 (`fields`, engineering#48)
 

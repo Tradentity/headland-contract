@@ -1,0 +1,75 @@
+{
+  "name": "field_season",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "field_season",
+      "key": [
+        "field_id",
+        "geom_version",
+        "season"
+      ],
+      "year_column": "season",
+      "columns": [
+        {
+          "name": "field_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "FL- field id, as in fields (contracts/datasets/fields). Built from one fields edition, named in the manifest's inputs (lineage, not a column)"
+        },
+        {
+          "name": "geom_version",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "the geometry version of this row; join fields.field_geom_history on (field_id, geom_version) for the outline, area, nation and licence flags, which this dataset does not copy"
+        },
+        {
+          "name": "season",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "harvest year; its window is in table seasons. Every season in table seasons has rows, and no other season does"
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "active | superseded | retired, per (field_id, geom_version, season). active: the geometry to use for this season, exactly one per (field_id, season) that has rows. superseded: an older geometry, kept for lineage after a better one recomputed the season. retired: the field does not exist in this season. Past seasons use the current geometry: a new geom_version becomes active in every season and the old one becomes superseded. Season-level products key on (field_id, geom_version, season), never a bare field_id"
+        }
+      ]
+    },
+    {
+      "name": "seasons",
+      "key": [
+        "season"
+      ],
+      "year_column": "season",
+      "columns": [
+        {
+          "name": "season",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "harvest year; contiguous range (field_season 1.0.0's first edition: 2016-2027)"
+        },
+        {
+          "name": "season_start",
+          "type": "date",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "1 August of season - 1"
+        },
+        {
+          "name": "season_end",
+          "type": "date",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "31 August of season, inclusive. Consecutive seasons overlap by one month (August), on purpose, for oilseed rape establishment and autumn drilling: windows do not partition the year"
+        }
+      ]
+    }
+  ]
+}
