@@ -27,7 +27,8 @@ contracts/
 - **Compatibility checks.** In this repo's CI, before a tag exists:
   - `tests/contract/check_contracts.py` (Python, pinned `jsonschema`): schemas valid; valid examples validate,
     invalid ones are refused; dataset contracts validate and sit at `<name>/<version>`; every version is a legal
-    successor of the one before it in its major; vectors reproduce.
+    successor of the one before it in its major; names are unique; vectors reproduce. The successor rule also exists
+    in Headland's Rust: `vectors/successor.json` keeps the two the same.
 
   In Headland's CI (`Tradentity/headland`), when it pins a tag:
   - `tests/contracts.rs` (Rust): Headland's own types parse and round-trip every valid example, reproduce every
