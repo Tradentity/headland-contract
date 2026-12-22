@@ -7,6 +7,8 @@
   (<schema>--<what>.json -> <schema>.schema.json), and every example in examples/invalid is refused;
 - every registered dataset contract (contracts/datasets/<name>/<version>/schema.json) validates against
   dataset-schema, and its directory name equals its name and version;
+- every registered version is a legal successor of the one before it in its major (`successor_problems`, the same
+  rule as Headland's `DatasetSchema::check_successor_of`), and that rule refuses each breach in `successor_breaches`;
 - every content_hash vector reproduces (UTF-8, non-ASCII raw: json.dumps needs ensure_ascii=False);
 - every geometry fingerprint vector (hl-geomfp-v1, contract fields 1.0.0) reproduces, and every invalid one is
   refused, by this independent implementation (stdlib only).
@@ -115,6 +117,117 @@ def geom_fingerprint(wkb: bytes) -> str:
     return "hl1:" + h.hexdigest()
 
 
+def semver(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split("."))
+
+
+def _column(c: dict) -> dict:
+    """A column without its `method` text, defaults filled in: what no minor or patch may change."""
+    d = {"nullable": False, "source_columns": [], **c}
+    d.pop("method", None)
+    return d
+
+
+def _frame(t: dict) -> dict:
+    """A table without its columns, defaults filled in."""
+    d = {"dropped": [], "year_independent": False, **t}
+    d.pop("columns")
+    return d
+
+
+def successor_problems(prev: dict, new: dict) -> list[str]:
+    """Why `new` may not follow `prev` within one major (empty = legal). A patch changes only `method` text; a minor
+    also appends nullable, publishable columns; anything else is a major."""
+    why = []
+    if new["name"] != prev["name"]:
+        why.append(f"name {new['name']} is not {prev['name']}")
+    p, n = semver(prev["version"]), semver(new["version"])
+    if p[0] != n[0]:
+        why.append("changes the major: not a successor within one major")
+    elif n <= p:
+        why.append(f"{new['version']} is not higher than {prev['version']}")
+    names = [t["name"] for t in prev["tables"]]
+    if [t["name"] for t in new["tables"]] != names:
+        why.append(f"tables {[t['name'] for t in new['tables']]} differ from {names}")
+    by_name = {t["name"]: t for t in new["tables"]}
+    for pt in prev["tables"]:
+        nt = by_name.get(pt["name"])
+        if nt is None:
+            continue
+        if _frame(nt) != _frame(pt):
+            why.append(f"table {pt['name']}: key, year rules or dropped list changed")
+        for i, pc in enumerate(pt["columns"]):
+            nc = nt["columns"][i] if i < len(nt["columns"]) else None
+            if nc is None or nc["name"] != pc["name"]:
+                why.append(f"table {pt['name']}: column {pc['name']} is not kept at position {i}")
+            elif _column(nc) != _column(pc):
+                why.append(f"table {pt['name']}: column {pc['name']} changed beyond its method text")
+        added = nt["columns"][len(pt["columns"]) :]
+        for nc in added:
+            if not nc.get("nullable", False):
+                why.append(f"table {pt['name']}: added column {nc['name']} is not nullable")
+            if nc.get("gdpr_class") not in ("none", "business"):
+                why.append(f"table {pt['name']}: added column {nc['name']} is not publishable (gdpr_class)")
+        if added and n[1] <= p[1]:
+            why.append(f"table {pt['name']}: a patch may change only method text; an added column needs a minor")
+    return why
+
+
+def successor_breaches() -> list[str]:
+    """The rule tried both ways on a small contract: legal changes pass, each breach is refused for its own reason."""
+    base = {
+        "name": "d",
+        "version": "1.0.0",
+        "tables": [
+            {
+                "name": "t",
+                "key": ["k"],
+                "year_column": "k",
+                "columns": [
+                    {"name": "k", "type": "int32", "gdpr_class": "none", "method": "old text"},
+                    {"name": "v", "type": "string", "nullable": True, "gdpr_class": "none"},
+                ],
+            }
+        ],
+    }
+    extra = {"name": "x", "type": "string", "nullable": True, "gdpr_class": "none"}
+
+    def tried(version: str, edit) -> list[str]:
+        new = json.loads(json.dumps(base))
+        new["version"] = version
+        edit(new, new["tables"][0], new["tables"][0]["columns"])
+        return successor_problems(base, new)
+
+    legal = [
+        ("patch: method text", "1.0.1", lambda d, t, c: c[0].update(method="new text")),
+        ("patch: a default written out", "1.0.1", lambda d, t, c: c[0].update(nullable=False)),
+        ("minor: a nullable column appended", "1.1.0", lambda d, t, c: c.append(dict(extra))),
+    ]
+    breaches = [
+        ("another name", "1.0.1", lambda d, t, c: d.update(name="e"), "name e"),
+        ("a new major", "2.0.0", lambda d, t, c: None, "changes the major"),
+        ("the same version", "1.0.0", lambda d, t, c: None, "not higher"),
+        ("a table added", "1.1.0", lambda d, t, c: d["tables"].append({**t, "name": "u"}), "tables"),
+        ("a table removed", "1.1.0", lambda d, t, c: d["tables"].clear(), "tables"),
+        ("key changed", "1.1.0", lambda d, t, c: t.update(key=["v"]), "key, year rules"),
+        ("year rule changed", "1.1.0", lambda d, t, c: t.pop("year_column"), "key, year rules"),
+        ("a column removed", "1.1.0", lambda d, t, c: c.pop(), "not kept at position 1"),
+        ("columns reordered", "1.1.0", lambda d, t, c: c.reverse(), "not kept at position 0"),
+        ("a column renamed", "1.1.0", lambda d, t, c: c[1].update(name="w"), "not kept at position 1"),
+        ("type changed", "1.1.0", lambda d, t, c: c[1].update(type="binary"), "beyond its method text"),
+        ("nullability changed", "1.1.0", lambda d, t, c: c[0].update(nullable=True), "beyond its method text"),
+        ("a required column added", "1.1.0", lambda d, t, c: c.append({**extra, "nullable": False}), "not nullable"),
+        ("a personal column added", "1.1.0", lambda d, t, c: c.append({**extra, "gdpr_class": "personal"}), "gdpr_class"),
+        ("a column added in a patch", "1.0.1", lambda d, t, c: c.append(dict(extra)), "needs a minor"),
+    ]
+    fails = [f"successor rule refuses a legal change ({w}): {p}" for w, v, e in legal if (p := tried(v, e))]
+    for what, version, edit, needle in breaches:
+        why = tried(version, edit)
+        if not any(needle in w for w in why):
+            fails.append(f"successor rule: {what}: expected {needle!r} in {why}")
+    return fails
+
+
 def main() -> int:
     fails: list[str] = []
     schemas = {p.name.removesuffix(".schema.json"): load(p) for p in sorted(V1.glob("*.schema.json"))}
@@ -164,6 +277,21 @@ def main() -> int:
         if (doc.get("name"), doc.get("version")) != (p.parent.parent.name, p.parent.name):
             fails.append(f"{p.relative_to(ROOT)}: name/version {doc.get('name')}@{doc.get('version')} != path")
 
+    by_dataset: dict[str, list[pathlib.Path]] = {}
+    for p in datasets:
+        by_dataset.setdefault(p.parent.parent.name, []).append(p)
+    pairs = 0
+    if not fails:  # the rule reads documents the checks above found valid
+        fails += successor_breaches()
+        for name, paths in by_dataset.items():
+            docs = sorted((load(p) for p in paths), key=lambda d: semver(d["version"]))
+            for prev, new in zip(docs, docs[1:]):
+                if semver(prev["version"])[0] != semver(new["version"])[0]:
+                    continue  # a new major runs side by side
+                pairs += 1
+                for w in successor_problems(prev, new):
+                    fails.append(f"{name} {prev['version']} -> {new['version']}: {w}")
+
     vec = load(V1 / "vectors" / "content-hash.json")["vectors"]
     for v in vec:
         got = content_hash(v["pairs"])
@@ -201,7 +329,7 @@ def main() -> int:
         print("FAIL", f)
     print(
         f"contracts v1: {len(schemas)} schemas, {len(valid)} valid and {len(invalid)} invalid examples, "
-        f"{len(datasets)} dataset contracts, {len(vec)} hash vectors, "
+        f"{len(datasets)} dataset contracts ({pairs} successor pairs), {len(vec)} hash vectors, "
         f"{len(fp['valid'])}+{len(fp['invalid'])} fingerprint vectors: {'FAILED' if fails else 'ok'}"
     )
     return 1 if fails else 0
