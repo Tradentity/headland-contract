@@ -24,9 +24,13 @@ contracts/
 - **Contract first.** A format change lands here first, with examples and, for a hash rule, vectors; then
   Headland's code; then the producers; then the consumers (charter P8).
 - **Protected.** `contracts/` is in the Architecture lane: changes need Guy's one-word "Approved".
-- **Compatibility checks** (both run in CI):
+- **Compatibility checks.** In this repo's CI, before a tag exists:
   - `tests/contract/check_contracts.py` (Python, pinned `jsonschema`): schemas valid; valid examples validate,
-    invalid ones are refused; dataset contracts validate and sit at `<name>/<version>`; vectors reproduce.
+    invalid ones are refused; dataset contracts validate and sit at `<name>/<version>`; every version is a legal
+    successor of the one before it in its major; names are unique; vectors reproduce. The successor rule also exists
+    in Headland's Rust: `vectors/successor.json` keeps the two the same.
+
+  In Headland's CI (`Tradentity/headland`), when it pins a tag:
   - `tests/contracts.rs` (Rust): Headland's own types parse and round-trip every valid example, reproduce every
     vector, refuse the structural invalid examples, and pass every dataset contract through the schema gate.
   - `tests/crop_inputs_compat.rs` (Rust): every registered version is a legal successor of the one before it in
@@ -93,9 +97,9 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
 
 - `fields` **1.0.1** (method text only, C-120 patch; 1.0.0 kept): `field_parcel.is_primary` is **exactly one
   primary field per parcel** (the field holding the parcel point, else the largest `parcel_share`), as in FM2.
-  1.0.0 said "at most one per field", which the real seed source breaks: 200,751 fields are primary for several
-  parcels, and every one of the 2,686,103 parcels has exactly one primary field. Headland's `check_invariants` now
-  refuses a parcel with no or several primary fields (for both versions; no `fields` edition exists).
+  1.0.0 said "at most one per field", which the real seed source breaks: in
+  `crop-inputs@20261126T094620`, 200,751 fields are primary for several parcels, and every one of the 2,686,103
+  parcels has exactly one primary field. Headland's `check_invariants` now refuses a parcel with no or several primary fields (for both versions; no `fields` edition exists).
   `crop-inputs` 1.0.1 has the same ambiguous wording ("the field's primary parcel"); its data follows the
   per-parcel rule.
 
@@ -118,7 +122,8 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
   (UKFields, CC BY 4.0) and `rpa-parcel-points` (RPA, OGL v3); the history guard (`fieldguard`).
 - **Library checks** (publish reads no rows): `check_invariants`, `check_geometry` (including `geom_hash` equal to
   the outline's fingerprint) and `check_notes_against` (coverage counts and history gaps equal the rows). The seed
-  builder runs them before publishing; the A6 tests run them offline and nightly.
+  builder runs them before publishing; the A6 tests run them offline, and `headland fields-check`
+  runs them once on each published edition.
 - `fields` is keyed `field_id` (active fields only), where crop-inputs `fields` is keyed `(field_id,
   geom_version)`: same columns, but a reader that relies on the key must take versions from `field_geom_history`.
 - Not checked: topological validity (self-intersection) of outlines, which needs GEOS.

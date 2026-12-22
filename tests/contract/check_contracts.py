@@ -7,6 +7,9 @@
   (<schema>--<what>.json -> <schema>.schema.json), and every example in examples/invalid is refused;
 - every registered dataset contract (contracts/datasets/<name>/<version>/schema.json) validates against
   dataset-schema, and its directory name equals its name and version;
+- every registered version is a legal successor of the one before it in its major (`successor_problems`; Headland's
+  `DatasetSchema::check_successor_of` is the same rule), and the rule reproduces every successor vector;
+- no registered contract repeats a table name, or a column name within a table;
 - every content_hash vector reproduces (UTF-8, non-ASCII raw: json.dumps needs ensure_ascii=False);
 - every geometry fingerprint vector (hl-geomfp-v1, contract fields 1.0.0) reproduces, and every invalid one is
   refused, by this independent implementation (stdlib only).
@@ -115,6 +118,69 @@ def geom_fingerprint(wkb: bytes) -> str:
     return "hl1:" + h.hexdigest()
 
 
+def semver(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split("."))
+
+
+def _column(c: dict) -> dict:
+    """A column without its `method` text, defaults filled in: what no minor or patch may change."""
+    d = {"nullable": False, "source_columns": [], **c}
+    d.pop("method", None)
+    return d
+
+
+def _frame(t: dict) -> dict:
+    """A table without its columns, defaults filled in."""
+    d = {"dropped": [], "year_independent": False, **t}
+    d.pop("columns")
+    return d
+
+
+def successor_problems(prev: dict, new: dict) -> list[str]:
+    """Why `new` may not follow `prev` within one major (empty = legal). A patch changes only `method` text; a minor
+    also appends nullable, publishable columns; anything else is a major."""
+    why = []
+    if new["name"] != prev["name"]:
+        why.append(f"name {new['name']} is not {prev['name']}")
+    p, n = semver(prev["version"]), semver(new["version"])
+    if p[0] != n[0]:
+        why.append("changes the major: not a successor within one major")
+    elif n <= p:
+        why.append(f"{new['version']} is not higher than {prev['version']}")
+    names = [t["name"] for t in prev["tables"]]
+    if [t["name"] for t in new["tables"]] != names:
+        why.append(f"tables {[t['name'] for t in new['tables']]} differ from {names}")
+    by_name = {t["name"]: t for t in new["tables"]}
+    for pt in prev["tables"]:
+        nt = by_name.get(pt["name"])
+        if nt is None:
+            continue
+        if _frame(nt) != _frame(pt):
+            why.append(f"table {pt['name']}: key, year rules or dropped list changed")
+        for i, pc in enumerate(pt["columns"]):
+            nc = nt["columns"][i] if i < len(nt["columns"]) else None
+            if nc is None or nc["name"] != pc["name"]:
+                why.append(f"table {pt['name']}: column {pc['name']} is not kept at position {i}")
+            elif _column(nc) != _column(pc):
+                why.append(f"table {pt['name']}: column {pc['name']} changed beyond its method text")
+        added = nt["columns"][len(pt["columns"]) :]
+        for nc in added:
+            if not nc.get("nullable", False):
+                why.append(f"table {pt['name']}: added column {nc['name']} is not nullable")
+            if nc.get("gdpr_class") not in ("none", "business"):
+                why.append(f"table {pt['name']}: added column {nc['name']} is not publishable (gdpr_class)")
+        if added and n[1] <= p[1]:
+            why.append(f"table {pt['name']}: a patch may change only method text; an added column needs a minor")
+    return why
+
+
+def duplicate_names(doc: dict) -> list[str]:
+    """Table names, and column names within a table, must be unique: readers look both up by name."""
+    lists = [("table", [t["name"] for t in doc["tables"]])]
+    lists += [(f"table {t['name']}: column", [c["name"] for c in t["columns"]]) for t in doc["tables"]]
+    return [f"{what} {n} appears twice" for what, names in lists for n in sorted({n for n in names if names.count(n) > 1})]
+
+
 def main() -> int:
     fails: list[str] = []
     schemas = {p.name.removesuffix(".schema.json"): load(p) for p in sorted(V1.glob("*.schema.json"))}
@@ -164,6 +230,38 @@ def main() -> int:
         if (doc.get("name"), doc.get("version")) != (p.parent.parent.name, p.parent.name):
             fails.append(f"{p.relative_to(ROOT)}: name/version {doc.get('name')}@{doc.get('version')} != path")
 
+    sv = load(V1 / "vectors" / "successor.json")
+    for c in sv["legal"]:
+        for w in successor_problems(sv["prev"], c["new"]):
+            fails.append(f"successor vector {c['what']}: refused: {w}")
+    for c in sv["refused"]:
+        why = successor_problems(sv["prev"], c["new"])
+        if not any(c["reason"] in w for w in why):
+            fails.append(f"successor vector {c['what']}: expected {c['reason']!r} in {why}")
+    if len(sv["legal"]) < 5 or len(sv["refused"]) < 21:
+        fails.append("successor needs at least 5 legal and 21 refused vectors")
+    twice = json.loads(json.dumps(sv["prev"]))
+    twice["tables"][0]["columns"].append(twice["tables"][0]["columns"][0])
+    twice["tables"].append(twice["tables"][0])
+    if duplicate_names(sv["prev"]) or len(duplicate_names(twice)) != 3:
+        fails.append("duplicate_names does not tell a good contract from one with repeated names")
+
+    by_dataset: dict[str, list[pathlib.Path]] = {}
+    for p in datasets:
+        by_dataset.setdefault(p.parent.parent.name, []).append(p)
+    pairs = 0
+    if not fails:  # the rule reads documents the checks above found valid
+        for name, paths in by_dataset.items():
+            docs = sorted((load(p) for p in paths), key=lambda d: semver(d["version"]))
+            for d in docs:
+                fails += [f"{name} {d['version']}: {w}" for w in duplicate_names(d)]
+            for prev, new in zip(docs, docs[1:]):
+                if semver(prev["version"])[0] != semver(new["version"])[0]:
+                    continue  # a new major runs side by side
+                pairs += 1
+                for w in successor_problems(prev, new):
+                    fails.append(f"{name} {prev['version']} -> {new['version']}: {w}")
+
     vec = load(V1 / "vectors" / "content-hash.json")["vectors"]
     for v in vec:
         got = content_hash(v["pairs"])
@@ -201,7 +299,8 @@ def main() -> int:
         print("FAIL", f)
     print(
         f"contracts v1: {len(schemas)} schemas, {len(valid)} valid and {len(invalid)} invalid examples, "
-        f"{len(datasets)} dataset contracts, {len(vec)} hash vectors, "
+        f"{len(datasets)} dataset contracts ({pairs} successor pairs), {len(vec)} hash vectors, "
+        f"{len(sv['legal'])}+{len(sv['refused'])} successor vectors, "
         f"{len(fp['valid'])}+{len(fp['invalid'])} fingerprint vectors: {'FAILED' if fails else 'ok'}"
     )
     return 1 if fails else 0
