@@ -45,7 +45,7 @@ contracts/
 |---|---|---|
 | Package | `crates/headland-contract` | `sdk/python` (`headland_contract`) |
 | Generator (pinned) | cargo-typify 0.8.0 | datamodel-code-generator 0.91.0 (`scripts/contract-gen/requirements.lock`), `--formatters builtin` |
-| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.6.0" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.6.0#subdirectory=sdk/python"` |
+| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.6.1" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.6.1#subdirectory=sdk/python"` |
 | Entry points | `parse_manifest`, `parse_status`, `parse_lake_manifest`, `parse_dataset_schema`, `content_hash` | same names |
 | Platform registers (1.3.0, M2b) | `registers::{LICENCES, GDPR}` | `register_path("licences" \| "gdpr")` |
 
