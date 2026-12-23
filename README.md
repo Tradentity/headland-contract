@@ -15,11 +15,11 @@ Pin a `contract-v*` tag, never a branch.
 
 ```toml
 # Cargo.toml
-headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.6.0" }
+headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.6.1" }
 ```
 
 ```bash
-uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.6.0#subdirectory=sdk/python"
+uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.6.1#subdirectory=sdk/python"
 ```
 
 ## Change it

@@ -2,6 +2,8 @@
 # Every source needs an explicit entry; `{}` means no personal fields (gridded reanalysis, no persons).
 sources:
   era5-land: {}
+  # Regional survey totals only: no holding, farm or person fields (checked 2026-12-23).
+  defra-cereal-osr-production: {}
   # ---- from Field Lens catalogue/gdpr.yaml @ d7e11ef: the platform-accepted Field Lens sources
   crome: {}
   crome-gop:

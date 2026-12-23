@@ -1,6 +1,6 @@
 [project]
 name = "headland-contract"
-version = "1.6.0"
+version = "1.6.1"
 description = "Headland contract v1 types (pydantic v2), generated from contracts/v1 (ARCH-D1). Pin a contract-v* tag."
 requires-python = ">=3.12"
 license = "MIT"

@@ -19,6 +19,33 @@ sources:
       attribution_required: true
       notes: "Cite: Munoz Sabater, J. (2019) ERA5-Land hourly data from 1950 to present, C3S CDS, doi:10.24381/cds.e2161bac; Munoz-Sabater et al. (2021) ESSD 13, 4349-4383, doi:10.5194/essd-13-4349-2021; and ERA5-Land post-processed daily statistics from 1950 to present, C3S CDS, doi:10.24381/cds.e9c9c792."
 
+  defra-cereal-osr-production:
+    licence: OGL-UK-3.0
+    url: https://www.gov.uk/government/statistics/cereal-and-oilseed-rape-production
+    attribution: 'Source: Defra, Cereal and Oilseed Rape Production Survey (England). Contains public sector information licensed
+      under the Open Government Licence v3.0.'
+    republish: 'yes'
+    held_years: []
+    conditions:
+      accepted_for_platform: true
+      accepted_by: Guy
+      accepted_on: 2026-12-23
+      basis: engineering#48 (Guy, 12 Dec 2026, decision 4); accepted by Guy's Approve on the PR that added this record
+      share_max: public
+      redistribution: allowed
+      attribution_required: true
+      notes: 'checked: 2026-12-23. gov.uk page footer: All content is available under the Open Government Licence v3.0, except
+        where otherwise stated; (c) Crown copyright. The dataset file states no other terms. Covers England and its regions
+        only: the Wales, Scotland and Northern Ireland rows come from other surveys and are outside this acceptance.
+        Evidence: https://www.gov.uk/government/statistics/cereal-and-oilseed-rape-production and OGL v3 text.'
+    notes: 'File checked: UK-cops-webseries-20261210.ods (last updated 10 Dec 2026, sha256 7a7cbb4ea03c45e389ada7a44cb15d0ab581fb4e8daef5fae872f0b73726256a).
+      Area, yield (t/ha, one decimal) and production for wheat, barley (winter, spring, total), oats and oilseed rape, England
+      and 8 regions (London is with the South East), 1999-2026 (total oilseed rape by region 2008-2026). Sample survey, not
+      a census: 2,088 valid farm responses, 36% response rate; [x] means unavailable and is kept as NULL. Series breaks:
+      from 2022 production is moisture-adjusted only for farms reporting above 14.5% (cereals) or 9.0% (oilseed rape); winter
+      and spring oilseed rape are no longer separate. Figures are revised between releases, so an edition records its file.'
+    checked: 2026-12-23
+
   # ---- from Field Lens catalogue/licences.yaml @ d7e11ef (Tradentity/field-lens): platform-accepted sources (L1, D3)
   crome:
     licence: OGL-UK-3.0
