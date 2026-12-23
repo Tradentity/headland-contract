@@ -39,7 +39,7 @@ sources:
         only: the Wales, Scotland and Northern Ireland rows come from other surveys and are outside this acceptance.
         Evidence: https://www.gov.uk/government/statistics/cereal-and-oilseed-rape-production and OGL v3 text.'
     notes: 'File checked: UK-cops-webseries-20261210.ods (last updated 10 Dec 2026, sha256 7a7cbb4ea03c45e389ada7a44cb15d0ab581fb4e8daef5fae872f0b73726256a).
-      Area, yield (t/ha, one decimal) and production for wheat, barley (winter, spring, total), oats and oilseed rape, England
+      Area, yield (t/ha; displayed to one decimal, stored finer) and production for wheat, barley (winter, spring, total), oats and oilseed rape, England
       and 8 regions (London is with the South East), 1999-2026 (total oilseed rape by region 2008-2026). Sample survey, not
       a census: 2,088 valid farm responses, 36% response rate; [x] means unavailable and is kept as NULL. Series breaks:
       from 2022 production is moisture-adjusted only for farms reporting above 14.5% (cereals) or 9.0% (oilseed rape); winter

@@ -1,0 +1,134 @@
+{
+  "name": "defra_cereal_osr",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "production",
+      "key": [
+        "region_id",
+        "crop",
+        "harvest_year"
+      ],
+      "year_column": "harvest_year",
+      "columns": [
+        {
+          "name": "region_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "joins regions.region_id. england is Defra's own England row, not a sum: exclude it when adding up regions"
+        },
+        {
+          "name": "crop",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "wheat | winter_barley | spring_barley | barley | oats | oilseed_rape. barley is Defra's total of winter and spring: never add it to them. oilseed_rape is winter and spring together"
+        },
+        {
+          "name": "harvest_year",
+          "type": "int32",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "calendar year of harvest, the same as field_season's season. Cereals from 1999, oilseed_rape from 2008 (earlier regional figures are in Defra's archive sheet, on a different and unrevised basis, so they are left out)"
+        },
+        {
+          "name": "area_ha",
+          "type": "float64",
+          "nullable": true,
+          "units": "ha",
+          "gdpr_class": "none",
+          "method": "crop area, as stored in the source cell, not the rounded figure it displays; never rounded here. Regional areas from 2010 are Defra's final June Survey breakdowns"
+        },
+        {
+          "name": "yield_t_ha",
+          "type": "float64",
+          "nullable": true,
+          "units": "t/ha",
+          "gdpr_class": "none",
+          "method": "yield, as stored in the source cell, not the rounded figure it displays; never rounded here (Defra displays one decimal). The stored digits are not accuracy: see yield_ci95_t_ha. Grain moisture: see production_t"
+        },
+        {
+          "name": "production_t",
+          "type": "float64",
+          "nullable": true,
+          "units": "t",
+          "gdpr_class": "none",
+          "method": "production, as stored in the source cell, not the rounded figure it displays; never rounded here. Before 2022 standardised to 14.5% moisture (oilseed_rape 9.0%); from 2022 adjusted only for farms reporting wetter grain, a break in the series"
+        },
+        {
+          "name": "moisture_pct",
+          "type": "float64",
+          "nullable": true,
+          "units": "%",
+          "gdpr_class": "none",
+          "method": "average grain moisture, as stored in the source cell, not the rounded figure it displays; never rounded here. Null before 2022 (not published)"
+        },
+        {
+          "name": "area_ci95_ha",
+          "type": "float64",
+          "nullable": true,
+          "units": "ha",
+          "gdpr_class": "none",
+          "method": "half-width of Defra's 95% confidence interval for area_ha. Published for the release's latest harvest only; null for other years, which does not mean zero"
+        },
+        {
+          "name": "yield_ci95_t_ha",
+          "type": "float64",
+          "nullable": true,
+          "units": "t/ha",
+          "gdpr_class": "none",
+          "method": "half-width of Defra's 95% confidence interval for yield_t_ha; null as area_ci95_ha"
+        },
+        {
+          "name": "production_ci95_t",
+          "type": "float64",
+          "nullable": true,
+          "units": "t",
+          "gdpr_class": "none",
+          "method": "half-width of Defra's 95% confidence interval for production_t; null as area_ci95_ha"
+        },
+        {
+          "name": "moisture_ci95_pct",
+          "type": "float64",
+          "nullable": true,
+          "units": "%",
+          "gdpr_class": "none",
+          "method": "half-width of Defra's 95% confidence interval for moisture_pct, in percentage points; null as area_ci95_ha"
+        }
+      ]
+    },
+    {
+      "name": "regions",
+      "key": [
+        "region_id"
+      ],
+      "year_independent": true,
+      "year_independent_reason": "Defra's fixed list of England and its 8 survey regions",
+      "columns": [
+        {
+          "name": "region_id",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Headland's id, with its GSS codes: england = E92000001; north_east = E12000001; north_west = E12000002; yorkshire_humber = E12000003; east_midlands = E12000004; west_midlands = E12000005; eastern = E12000006; south_east_london = E12000007+E12000008; south_west = E12000009"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "gdpr_class": "none",
+          "method": "Defra's label, one spelling per region (the source varies between sheets, e.g. 'North West & Merseyside')"
+        },
+        {
+          "name": "gss_codes",
+          "type": "group",
+          "nullable": false,
+          "items": "string",
+          "gdpr_class": "none",
+          "method": "ONS codes of the area covered: E92000001 for england, else the region codes. Two for south_east_london, because Defra does not split them"
+        }
+      ]
+    }
+  ]
+}
