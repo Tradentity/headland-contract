@@ -23,14 +23,14 @@
           "type": "string",
           "nullable": false,
           "gdpr_class": "none",
-          "method": "wheat | winter_barley | spring_barley | barley | oats | oilseed_rape. barley is Defra's total of winter and spring: never add it to them. oilseed_rape is winter and spring together"
+          "method": "wheat | winter_barley | spring_barley | barley | oats | oilseed_rape. barley is Defra's total of winter and spring: never add it to them. oilseed_rape is winter and spring together; for 2008-2022 Defra apportioned England's spring-sown area and production to the regions, so regional figures (and yields) for those years are partly estimated, not fully surveyed"
         },
         {
           "name": "harvest_year",
           "type": "int32",
           "nullable": false,
           "gdpr_class": "none",
-          "method": "calendar year of harvest, the same as field_season's season. Cereals from 1999, oilseed_rape from 2008 (earlier regional figures are in Defra's archive sheet, on a different and unrevised basis, so they are left out)"
+          "method": "calendar year of harvest, the same as field_season's season. Cereals from 1999, oilseed_rape from 2008 (earlier regional figures are in Defra's archive sheet, for winter-sown crop only and not revised to the final June Survey areas, so they are left out)"
         },
         {
           "name": "area_ha",

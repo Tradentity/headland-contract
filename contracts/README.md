@@ -83,6 +83,8 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
   be 8.0757...). They are survey estimates: judge small differences against `*_ci95_*`, published for the latest
   harvest only.
 - **Revisions:** Defra revises earlier years, so each release is a new edition. Compare results only on one edition.
+- **Regional oilseed rape, 2008-2022, is partly estimated:** Defra apportioned England's spring-sown area and production to
+  the regions. England's own figures are not affected.
 - Not included: the UK, Wales, Scotland and Northern Ireland rows (outside the source's acceptance), straw, and
   oilseed rape before 2008.
 - Rules the producer checks: every region and crop has a row for every year it covers; the regions' production adds
