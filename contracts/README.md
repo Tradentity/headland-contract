@@ -45,7 +45,7 @@ contracts/
 |---|---|---|
 | Package | `crates/headland-contract` | `sdk/python` (`headland_contract`) |
 | Generator (pinned) | cargo-typify 0.8.0 | datamodel-code-generator 0.91.0 (`scripts/contract-gen/requirements.lock`), `--formatters builtin` |
-| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.6.1" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.6.1#subdirectory=sdk/python"` |
+| Install | `headland-contract = { git = "https://github.com/Tradentity/headland-contract", tag = "contract-v1.7.0" }` | `uv add "headland-contract @ git+https://github.com/Tradentity/headland-contract@contract-v1.7.0#subdirectory=sdk/python"` |
 | Entry points | `parse_manifest`, `parse_status`, `parse_lake_manifest`, `parse_dataset_schema`, `content_hash` | same names |
 | Platform registers (1.3.0, M2b) | `registers::{LICENCES, GDPR}` | `register_path("licences" \| "gdpr")` |
 
@@ -72,6 +72,24 @@ check the major. Producers set it when writing (Field Lens for `crop-inputs`, M1
 - `datasets/crop_code/1.0.0`: one row per CROME land-use code; RPA's label and land-cover block, Headland's
   curated `crop_group` (`catalogue/crop_groups.yaml`). Built by `tools/crop-code` from the RPA lookups in a `crome`
   raw lake edition.
+
+## Added in contract 1.7.0 (`defra_cereal_osr`, engineering#48)
+
+- `datasets/defra_cereal_osr/1.0.0`: Defra's area, yield and production for wheat, barley, oats and oilseed rape,
+  for England and its 8 survey regions, by harvest year. Source `defra-cereal-osr-production` (OGL v3.0),
+  **produced by Headland** from one release file, named by its sha256 in the manifest.
+  - `production`, key `(region_id, crop, harvest_year)`; `regions`, key `region_id`, with ONS codes.
+- **Precision:** values are those stored in the source cells, not the rounded figures shown (a displayed 8.1 t/ha can
+  be 8.0757...). They are survey estimates: judge small differences against `*_ci95_*`, published for the latest
+  harvest only.
+- **Revisions:** Defra revises earlier years, so each release is a new edition. Compare results only on one edition.
+- **Regional oilseed rape, 2008-2022, is partly estimated:** Defra apportioned England's spring-sown area and production to
+  the regions. England's own figures are not affected.
+- Not included: the UK, Wales, Scotland and Northern Ireland rows (outside the source's acceptance), straw, and
+  oilseed rape before 2008.
+- Rules the producer checks: every region and crop has a row for every year it covers; the regions' production adds
+  up to England's (within 0.01%), and winter plus spring barley to `barley`; `production_t` is close to `area_ha` x `yield_t_ha`. The last
+  is a warning, not a refusal: England oilseed rape differs by 1.5% in 2013 and 0.2% in 2012 in the source itself.
 
 ## Added in contract 1.6.0 (`field_season`, engineering#12, headland#27)
 
